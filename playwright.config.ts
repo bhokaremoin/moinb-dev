@@ -1,7 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3200;
-export const E2E_ROOT_DOMAIN = `moinb.localhost:${PORT}`;
+import { E2E_ROOT_DOMAIN, productionServer } from "./playwright.server";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -14,12 +13,5 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // Tests run against a production build so they see real prerendering and the proxy.
-  webServer: {
-    command: `npm run build && npx next start -p ${PORT}`,
-    url: `http://${E2E_ROOT_DOMAIN}`,
-    env: { NEXT_PUBLIC_ROOT_DOMAIN: E2E_ROOT_DOMAIN },
-    reuseExistingServer: !process.env.CI,
-    timeout: 240_000,
-  },
+  webServer: productionServer,
 });
