@@ -1,0 +1,77 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+import { PAGES, SCREEN_SIZES } from "../visual/targets";
+
+type Box = { x: number; y: number; width: number; height: number };
+
+async function boxOf(locator: Locator): Promise<Box> {
+  const box = await locator.boundingBox();
+  expect(box, "element should be on the page").not.toBeNull();
+  return box as Box;
+}
+
+function overlaps(a: Box, b: Box) {
+  return (
+    a.x < b.x + b.width &&
+    b.x < a.x + a.width &&
+    a.y < b.y + b.height &&
+    b.y < a.y + a.height
+  );
+}
+
+async function visibleNavItemBoxes(page: Page) {
+  const items = page
+    .getByRole("navigation", { name: "Main" })
+    .locator("a, button");
+  const boxes: Box[] = [];
+  for (const item of await items.all()) {
+    const box = await item.boundingBox();
+    // Items hidden at this size (e.g. "About" on a phone) have no box.
+    if (box && box.width > 0) boxes.push(box);
+  }
+  return boxes;
+}
+
+for (const size of SCREEN_SIZES) {
+  test.describe(`${size.name} (${size.width}px)`, () => {
+    test.use({ viewport: { width: size.width, height: size.height } });
+
+    for (const target of PAGES) {
+      test(`${target.name} has no sideways scroll`, async ({ page }) => {
+        await page.goto(target.url);
+
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+      });
+
+      test(`${target.name} starts its heading on the nav's left edge`, async ({
+        page,
+      }) => {
+        await page.goto(target.url);
+
+        const brand = await boxOf(
+          page.getByRole("link", { name: "moinb.dev home" }),
+        );
+        const heading = await boxOf(page.locator("main h1").first());
+        expect(Math.abs(heading.x - brand.x)).toBeLessThanOrEqual(1);
+      });
+
+      test(`${target.name} has no overlapping nav items`, async ({ page }) => {
+        await page.goto(target.url);
+
+        const boxes = await visibleNavItemBoxes(page);
+        expect(boxes.length).toBeGreaterThanOrEqual(4);
+        for (let i = 0; i < boxes.length; i++) {
+          for (let j = i + 1; j < boxes.length; j++) {
+            expect(
+              overlaps(boxes[i], boxes[j]),
+              `nav items ${i} and ${j}`,
+            ).toBe(false);
+          }
+        }
+      });
+    }
+  });
+}
