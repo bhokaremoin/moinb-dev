@@ -14,7 +14,8 @@
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
     "content": "velite build --strict",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "visual": "playwright test -c playwright.visual.config.ts"
   },
   "dependencies": {
     "@giscus/react": "^3.1.0",

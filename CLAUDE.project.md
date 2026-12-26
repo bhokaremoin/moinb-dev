@@ -36,6 +36,7 @@ https://claude.ai/artifact/Lx4txZYZjSSnisU2EE9Fez. Spec and plan: `docs/superpow
 | `npm run dev` | Dev server on http://moinb.localhost:3000 (+ `projects.` / `blogs.` subdomains) |
 | `npm run check` | **Full test command**: format check, lint, typecheck, tests. Must pass before done. |
 | `npm run e2e` | Playwright against a production build on `*.moinb.localhost:3200` |
+| `npm run visual` | Screenshots of the major pages at 4 sizes into `visual-output/` (not run in CI) |
 | `npm run content` | Velite build (strict); `typecheck` and `test` run it first |
 | `npm run build` | Production build (CI also runs this) |
 | `npm test` / `npm run test:watch` | Vitest once / in watch mode |
@@ -44,6 +45,11 @@ https://claude.ai/artifact/Lx4txZYZjSSnisU2EE9Fez. Spec and plan: `docs/superpow
 CI (`.github/workflows/ci.yml`) runs `npm run check` + `npm run build`, and `npm run e2e` in a
 second job, on every PR and push to `main`.
 
+## Before a PR
+
+- **UI changes** (anything a visitor can see): run the `visual-review` skill before opening the PR
+  and put its summary line in the PR description. Checklist: `docs/design/visual-checklist.md`.
+
 ## Gotchas
 
 - **Read `AGENTS.md`**: Next 16 differs from older versions; the authoritative docs are in
@@ -51,6 +57,12 @@ second job, on every PR and push to `main`.
 - `typecheck` runs `next typegen` first: global route types like `LayoutProps`/`PageProps` are
   generated, so plain `tsc` fails on a fresh checkout.
 - Vitest can't render `async` Server Components; test those with E2E tests instead.
+- Next 16.4.2 stops the first `next build` an agent runs with a "known security vulnerability"
+  upgrade notice and exit code 1 (so `npm run e2e` / `npm run visual` fail to start the web
+  server). The notice is real: 16.4.2 has advisories fixed in 16.5.3, so the fix is upgrading
+  `next` and `eslint-config-next`. Until then, re-running within 5 minutes goes through; CI is exempt. Builds also need the Bash
+  sandbox off (Google Fonts download). Turbopack "Module not found ... font/google" errors come
+  from a stale `.next` cache: `rm -rf .next`.
 - Tests are colocated next to the code (`page.test.tsx` beside `page.tsx`).
 - `CLAUDE.md` and `.claude/harness/` are managed by the harness and excluded from Prettier;
   don't edit them here.
