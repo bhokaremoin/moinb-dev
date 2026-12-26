@@ -1,0 +1,55 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { ROOT_URL } from "../e2e/hosts";
+import { PAGES, type PageTarget, SCREEN_SIZES, type Theme } from "./targets";
+
+const OUTPUT_DIR = "visual-output";
+
+async function openWithTheme(page: Page, target: PageTarget, theme: Theme) {
+  // The cookie is how a returning visitor's choice arrives; the head script applies it before paint.
+  await page
+    .context()
+    .addCookies([{ name: "theme", value: theme, url: target.url }]);
+  const response = await page.goto(target.url);
+  expect(response?.status(), `${target.url} returned the wrong status`).toBe(
+    target.expectedStatus,
+  );
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+for (const size of SCREEN_SIZES) {
+  test.describe(size.name, () => {
+    test.use({ viewport: { width: size.width, height: size.height } });
+
+    for (const theme of size.themes) {
+      for (const target of PAGES) {
+        test(`${target.name} ${theme}`, async ({ page }) => {
+          await openWithTheme(page, target, theme);
+          await page.screenshot({
+            path: `${OUTPUT_DIR}/${target.name}/${size.name}-${theme}.png`,
+            fullPage: true,
+            animations: "disabled",
+          });
+        });
+      }
+
+      test(`command-palette ${theme}`, async ({ page }) => {
+        await openWithTheme(
+          page,
+          { name: "home", url: `${ROOT_URL}/`, expectedStatus: 200 },
+          theme,
+        );
+        // The button only works once React has hydrated.
+        await page.waitForLoadState("networkidle");
+        await page.getByRole("button", { name: "Open command menu" }).click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        // An overlay: the viewport is what a visitor sees, not the full page behind it.
+        await page.screenshot({
+          path: `${OUTPUT_DIR}/command-palette/${size.name}-${theme}.png`,
+          animations: "disabled",
+        });
+      });
+    }
+  });
+}
