@@ -57,6 +57,11 @@ second job, on every PR and push to `main`.
 - `typecheck` runs `next typegen` first: global route types like `LayoutProps`/`PageProps` are
   generated, so plain `tsc` fails on a fresh checkout.
 - Vitest can't render `async` Server Components; test those with E2E tests instead.
+- Next 16.4.2 stops the first `next build` an agent runs with a "known security vulnerability"
+  upgrade notice and exit code 1 (so `npm run e2e` / `npm run visual` fail to start the web
+  server). Re-running within 5 minutes goes through; CI is exempt. Builds also need the Bash
+  sandbox off (Google Fonts download). Turbopack "Module not found ... font/google" errors come
+  from a stale `.next` cache: `rm -rf .next`.
 - Tests are colocated next to the code (`page.test.tsx` beside `page.tsx`).
 - `CLAUDE.md` and `.claude/harness/` are managed by the harness and excluded from Prettier;
   don't edit them here.
