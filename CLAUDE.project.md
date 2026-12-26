@@ -36,6 +36,7 @@ https://claude.ai/artifact/Lx4txZYZjSSnisU2EE9Fez. Spec and plan: `docs/superpow
 | `npm run dev` | Dev server on http://moinb.localhost:3000 (+ `projects.` / `blogs.` subdomains) |
 | `npm run check` | **Full test command**: format check, lint, typecheck, tests. Must pass before done. |
 | `npm run e2e` | Playwright against a production build on `*.moinb.localhost:3200` |
+| `npm run visual` | Screenshots of the major pages at 4 sizes into `visual-output/` (not run in CI) |
 | `npm run content` | Velite build (strict); `typecheck` and `test` run it first |
 | `npm run build` | Production build (CI also runs this) |
 | `npm test` / `npm run test:watch` | Vitest once / in watch mode |
@@ -43,6 +44,11 @@ https://claude.ai/artifact/Lx4txZYZjSSnisU2EE9Fez. Spec and plan: `docs/superpow
 
 CI (`.github/workflows/ci.yml`) runs `npm run check` + `npm run build`, and `npm run e2e` in a
 second job, on every PR and push to `main`.
+
+## Before a PR
+
+- **UI changes** (anything a visitor can see): run the `visual-review` skill before opening the PR
+  and put its summary line in the PR description. Checklist: `docs/design/visual-checklist.md`.
 
 ## Gotchas
 
