@@ -59,7 +59,8 @@ second job, on every PR and push to `main`.
 - Vitest can't render `async` Server Components; test those with E2E tests instead.
 - Next 16.4.2 stops the first `next build` an agent runs with a "known security vulnerability"
   upgrade notice and exit code 1 (so `npm run e2e` / `npm run visual` fail to start the web
-  server). Re-running within 5 minutes goes through; CI is exempt. Builds also need the Bash
+  server). The notice is real: 16.4.2 has advisories fixed in 16.5.3, so the fix is upgrading
+  `next` and `eslint-config-next`. Until then, re-running within 5 minutes goes through; CI is exempt. Builds also need the Bash
   sandbox off (Google Fonts download). Turbopack "Module not found ... font/google" errors come
   from a stale `.next` cache: `rm -rf .next`.
 - Tests are colocated next to the code (`page.test.tsx` beside `page.tsx`).
