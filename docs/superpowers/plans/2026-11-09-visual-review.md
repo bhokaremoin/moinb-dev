@@ -46,7 +46,7 @@
 
 This is a refactor; the existing e2e suite is its test.
 
-- [ ] **Step 1: Create `playwright.server.ts`**
+- [x] **Step 1: Create `playwright.server.ts`**
 
 ```ts
 import type { PlaywrightTestConfig } from "@playwright/test";
@@ -64,7 +64,7 @@ export const productionServer: PlaywrightTestConfig["webServer"] = {
 };
 ```
 
-- [ ] **Step 2: Use it in `playwright.config.ts`**
+- [x] **Step 2: Use it in `playwright.config.ts`**
 
 Replace the `PORT`/`E2E_ROOT_DOMAIN` constants and the `webServer` block:
 
@@ -88,22 +88,22 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 3: Point `e2e/hosts.ts` at the shared module**
+- [x] **Step 3: Point `e2e/hosts.ts` at the shared module**
 
 ```ts
 import { E2E_ROOT_DOMAIN } from "../playwright.server";
 ```
 
-- [ ] **Step 4: Ignore the screenshot folder**
+- [x] **Step 4: Ignore the screenshot folder**
 
 Append to `.gitignore` under `# playwright`: `/visual-output/`. Append to `.prettierignore`: `visual-output/`.
 
-- [ ] **Step 5: Verify**
+- [x] **Step 5: Verify**
 
 Run: `npm run check && npm run e2e`
 Expected: both pass; e2e reports the same 33 tests as before.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add playwright.server.ts playwright.config.ts e2e/hosts.ts .gitignore .prettierignore
@@ -128,7 +128,7 @@ git commit -m "test(e2e): share the production server config between playwright 
   - `type PageTarget = { name: string; url: string; expectedStatus: 200 | 404 }`
   - `SCREEN_SIZES: readonly ScreenSize[]`, `PAGES: readonly PageTarget[]` (8 pages, no palette)
 
-- [ ] **Step 1: Write the targets**
+- [x] **Step 1: Write the targets**
 
 `visual/targets.ts`:
 
@@ -174,7 +174,7 @@ export const PAGES: readonly PageTarget[] = [
 ];
 ```
 
-- [ ] **Step 2: Write the capture run**
+- [x] **Step 2: Write the capture run**
 
 `visual/capture.visual.ts`:
 
@@ -239,12 +239,12 @@ for (const size of SCREEN_SIZES) {
 Each test's full title is `<size> <page> <theme>` (for example `laptop home dark`), so
 `--grep home` or `--grep "laptop home"` picks out a subset.
 
-- [ ] **Step 3: Run it before the config exists to see it fail**
+- [x] **Step 3: Run it before the config exists to see it fail**
 
 Run: `npx playwright test -c playwright.visual.config.ts`
 Expected: FAIL, "playwright.visual.config.ts" not found.
 
-- [ ] **Step 4: Write the config and script**
+- [x] **Step 4: Write the config and script**
 
 `playwright.visual.config.ts`:
 
@@ -267,27 +267,27 @@ export default defineConfig({
 
 `package.json` scripts: add `"visual": "playwright test -c playwright.visual.config.ts"` after `"e2e"`.
 
-- [ ] **Step 5: Run the full capture**
+- [x] **Step 5: Run the full capture**
 
 Run: `rm -rf visual-output && npm run visual && find visual-output -name '*.png' | wc -l`
 Expected: 54 passed; `54`.
 
-- [ ] **Step 6: Prove the status guard fails**
+- [x] **Step 6: Prove the status guard fails**
 
 Temporarily change the `post` target's URL to `${BLOG_URL}/no-such-post`, run `npm run visual -- --grep "laptop post light"`.
 Expected: FAIL with "returned the wrong status", expected 200, received 404. Revert.
 
-- [ ] **Step 7: Prove the theme guard fails**
+- [x] **Step 7: Prove the theme guard fails**
 
 Temporarily change the cookie value to `"light"` in `openWithTheme`, run `npm run visual -- --grep "laptop projects dark"`.
 Expected: FAIL on `data-theme` (expected "dark", received "light"). Revert.
 
-- [ ] **Step 8: Open two images to sanity-check**
+- [x] **Step 8: Open two images to sanity-check**
 
 Read `visual-output/projects/laptop-dark.png` and `visual-output/command-palette/phone-light.png`.
 Expected: the first is dark; the second shows the open palette.
 
-- [ ] **Step 9: Verify and commit**
+- [x] **Step 9: Verify and commit**
 
 Run: `npm run check && npm run e2e`
 Expected: both pass; e2e still 33 tests (capture not included).
@@ -310,7 +310,7 @@ git commit -m "test(visual): capture screenshots of the major pages at four size
 
 - Consumes: `PAGES`, `SCREEN_SIZES` from `visual/targets.ts`.
 
-- [ ] **Step 1: Write the spec**
+- [x] **Step 1: Write the spec**
 
 ```ts
 import { expect, type Locator, type Page, test } from "@playwright/test";
@@ -392,31 +392,31 @@ for (const size of SCREEN_SIZES) {
 }
 ```
 
-- [ ] **Step 2: Delete `e2e/mobile.spec.ts` and format**
+- [x] **Step 2: Delete `e2e/mobile.spec.ts` and format**
 
 Run: `git rm e2e/mobile.spec.ts && npm run format`
 
-- [ ] **Step 3: Run it on today's site**
+- [x] **Step 3: Run it on today's site**
 
 Run: `npx playwright test e2e/layout.spec.ts`
 Expected: 96 passed (8 pages × 4 sizes × 3 rules). If any fails, stop and use systematic-debugging: the spec says these pass today, so a failure is a real finding to report, not something to loosen.
 
-- [ ] **Step 4: Prove "no sideways scroll" can fail**
+- [x] **Step 4: Prove "no sideways scroll" can fail**
 
-Temporarily add `<div style={{ width: 2000 }} />` as the first child of `<main>` in `src/site-shell/SiteShell.tsx`. Run `npx playwright test e2e/layout.spec.ts --grep "sideways"`.
+Temporarily add `<div style={{ width: 2000, height: 1 }} />` (a zero-height box adds no scroll overflow) as the first child of `<main>` in `src/site-shell/SiteShell.tsx`. Run `npx playwright test e2e/layout.spec.ts --grep "sideways"`.
 Expected: FAIL at every size. Revert with `git checkout src/site-shell/SiteShell.tsx`.
 
-- [ ] **Step 5: Prove "left edge" can fail**
+- [x] **Step 5: Prove "left edge" can fail**
 
 Temporarily add `ml-2` to the brand link's className in `src/site-shell/SiteNav.tsx`. Run `npx playwright test e2e/layout.spec.ts --grep "left edge"`.
 Expected: FAIL (difference 8px). Revert with `git checkout src/site-shell/SiteNav.tsx`.
 
-- [ ] **Step 6: Prove "no overlap" can fail**
+- [x] **Step 6: Prove "no overlap" can fail**
 
 Temporarily add `-ml-6` to `NAV_LINK_CLASS` in `src/site-shell/SiteNav.tsx`. Run `npx playwright test e2e/layout.spec.ts --grep "overlapping"`.
 Expected: FAIL. Revert with `git checkout src/site-shell/SiteNav.tsx`.
 
-- [ ] **Step 7: Verify and commit**
+- [x] **Step 7: Verify and commit**
 
 Run: `git status --short src` (Expected: empty) then `npm run check && npm run e2e`.
 Expected: all pass; e2e count is 33 − 5 + 96 = 124.
@@ -434,7 +434,7 @@ git commit -m "test(e2e): check layout rules at phone, tablet, laptop and wide s
 
 - Create: `docs/design/visual-checklist.md`
 
-- [ ] **Step 1: Write the checklist**
+- [x] **Step 1: Write the checklist**
 
 Every item is a yes/no question. Content:
 
@@ -505,7 +505,7 @@ if they change there, change them here.
 - **command-palette:** clearly sits above the page; the input and results are readable.
 ```
 
-- [ ] **Step 2: Format, verify, commit**
+- [x] **Step 2: Format, verify, commit**
 
 Run: `npm run format && npm run check`
 Expected: pass.
@@ -524,7 +524,7 @@ git commit -m "docs(design): add the visual checklist screenshots are reviewed a
 - Create: `.claude/skills/visual-review/SKILL.md`
 - Modify: `CLAUDE.project.md` (Commands table, a "Before a PR" rule)
 
-- [ ] **Step 1: Write the skill**
+- [x] **Step 1: Write the skill**
 
 ```markdown
 ---
@@ -578,7 +578,7 @@ Add a line to the PR description:
     Visual review: <rounds> round(s), <n> images reviewed, <k> issues fixed, open: <none | list>.
 ```
 
-- [ ] **Step 2: Wire it into `CLAUDE.project.md`**
+- [x] **Step 2: Wire it into `CLAUDE.project.md`**
 
 Add to the Commands table after the `npm run e2e` row:
 
@@ -595,7 +595,7 @@ Add a section after the CI paragraph:
   and put its summary line in the PR description. Checklist: `docs/design/visual-checklist.md`.
 ```
 
-- [ ] **Step 3: Verify and commit**
+- [x] **Step 3: Verify and commit**
 
 Run: `npm run check`
 Expected: pass (`.claude/` and `CLAUDE.project.md` are Prettier-ignored).
@@ -611,19 +611,19 @@ git commit -m "docs: add the visual-review skill and require it before ui prs"
 
 No code changes; this is the skill's first use and the evidence for the PR.
 
-- [ ] **Step 1: Run the `visual-review` skill end to end on all 54 images.**
+- [x] **Step 1: Run the `visual-review` skill end to end on all 54 images.**
 
 Expected: a `visual-output/report.md` covering 54 images. The laptop and wide images are expected to
 fail "uses the screen"; that is piece 2's job, so it is listed as open, not fixed here (Global
 Constraint: no edits under `src/`). Any other issue found is also recorded as open for piece 2 and
 reported to the user.
 
-- [ ] **Step 2: Final verification**
+- [x] **Step 2: Final verification**
 
 Run: `npm run check && npm run e2e`
 Expected: both pass, e2e 124 tests.
 
-- [ ] **Step 3: Push and open the PR**
+- [x] **Step 3: Push and open the PR**
 
 PR body: what changed, why, how it was tested (check + e2e counts, the three red proofs, the capture
 count), the visual review summary line and the open issues list.
