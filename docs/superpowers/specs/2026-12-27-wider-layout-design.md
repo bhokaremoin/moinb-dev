@@ -1,7 +1,7 @@
 # Wider layout: design
 
 Date: 2026-12-27. Piece 2 of the visual review work (piece 1: `2026-11-09-visual-review-design.md`).
-Status: approach chosen in chat (wider column everywhere); builder check: nothing open; awaiting Moin's review.
+Review copy: https://claude.ai/artifact/8F9W7KoKUxvcmQQPE2XwNt. Status: approach chosen in chat (wider column everywhere); builder check: nothing open; awaiting Moin's review.
 
 ## Why
 
