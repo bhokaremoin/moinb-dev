@@ -88,6 +88,18 @@ for (const size of SCREEN_SIZES) {
         });
       }
 
+      if (target.name === "projects" && size.width >= LAPTOP_WIDTH) {
+        test(`projects shows cards side by side`, async ({ page }) => {
+          await page.goto(target.url);
+
+          const cards = page.getByRole("main").getByRole("article");
+          const first = await boxOf(cards.nth(0));
+          const second = await boxOf(cards.nth(1));
+          expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
+          expect(second.x).toBeGreaterThanOrEqual(first.x + first.width);
+        });
+      }
+
       if (LONG_FORM_PAGES.includes(target.name)) {
         test(`${target.name} keeps body lines readable`, async ({ page }) => {
           await page.goto(target.url);

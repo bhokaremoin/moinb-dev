@@ -8,7 +8,7 @@ import { PageSection } from "@/ui/PageSection";
 export function FeaturedProjects() {
   return (
     <PageSection id="featured-projects" title="Featured projects">
-      <div className="grid gap-4">
+      <div className="grid gap-4 lg:grid-cols-2">
         {featuredProjects(projects).map((project) => (
           <ProjectCard
             key={project.slug}

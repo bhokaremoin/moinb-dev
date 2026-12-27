@@ -39,7 +39,7 @@ export function ProjectFilters({
         selected={selectedType}
         onSelect={setSelectedType}
       />
-      <div className="grid gap-4">
+      <div className="grid gap-4 lg:grid-cols-2">
         {visibleProjects.map((project) => (
           <ProjectCard
             key={project.slug}
