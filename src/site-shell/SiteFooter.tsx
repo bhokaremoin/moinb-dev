@@ -3,7 +3,8 @@ import Link from "next/link";
 import { site } from "@content/site";
 import { type Section, sectionHref } from "@/routing/site-urls";
 
-const FOOTER_LINK_CLASS = "no-underline hover:text-foreground";
+const FOOTER_LINK_CLASS =
+  "inline-flex min-h-11 items-center no-underline hover:text-foreground";
 
 export function SiteFooter({
   section,
@@ -13,8 +14,8 @@ export function SiteFooter({
   year: number;
 }) {
   return (
-    <footer className="border-line border-t pt-7 pb-10">
-      <div className="page-column text-muted flex flex-wrap justify-between gap-4 text-[0.85rem]">
+    <footer className="border-line border-t pt-5 pb-8">
+      <div className="page-column text-muted flex flex-wrap items-center justify-between gap-x-4 text-[0.85rem]">
         <span>
           © {year} {site.name} · {site.builtWith}
         </span>

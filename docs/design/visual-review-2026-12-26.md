@@ -1,5 +1,8 @@
 <!-- Round 1 of the visual-review skill, run on 2026-12-26 against main's UI. Open issues feed the laptop layout work (piece 2). -->
 
+Update 2026-12-27: issues 1, 2, 3, 4, 7 and 9 were fixed by the wider layout work; see
+`visual-review-2026-12-27.md` for what remains.
+
 # Visual review, round 1
 
 | Image                            | Verdict | Issues                                                                                                                                                                                                                                                                                                                                                                                                     |

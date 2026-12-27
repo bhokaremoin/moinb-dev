@@ -4,10 +4,30 @@ import { PAGES, SCREEN_SIZES } from "../visual/targets";
 
 type Box = { x: number; y: number; width: number; height: number };
 
+const PHONE_WIDTH = 390;
+const LAPTOP_WIDTH = 1280;
+const MIN_TAP_TARGET = 44;
+// The column is 1120px; 1000 leaves room for the side padding.
+const MIN_LAPTOP_COLUMN_WIDTH = 1000;
+const MAX_LINE_CH = 70;
+const LONG_FORM_PAGES = ["post", "case-study"];
+
 async function boxOf(locator: Locator): Promise<Box> {
   const box = await locator.boundingBox();
   expect(box, "element should be on the page").not.toBeNull();
   return box as Box;
+}
+
+/** The width of CSS's `ch` unit (the glyph "0") in the element's font. */
+async function characterWidth(element: Locator) {
+  return element.evaluate((node) => {
+    const zero = document.createElement("span");
+    zero.textContent = "0";
+    node.append(zero);
+    const width = zero.getBoundingClientRect().width;
+    zero.remove();
+    return width;
+  });
 }
 
 function overlaps(a: Box, b: Box) {
@@ -19,17 +39,34 @@ function overlaps(a: Box, b: Box) {
   );
 }
 
+async function visibleBoxes(items: Locator) {
+  const boxes: { label: string; box: Box }[] = [];
+  for (const item of await items.all()) {
+    const box = await item.boundingBox();
+    // Items hidden at this size (e.g. "About" on a phone) have no box.
+    if (box && box.width > 0) {
+      boxes.push({ label: (await item.textContent()) ?? "", box });
+    }
+  }
+  return boxes;
+}
+
 async function visibleNavItemBoxes(page: Page) {
   const items = page
     .getByRole("navigation", { name: "Main" })
     .locator("a, button");
-  const boxes: Box[] = [];
-  for (const item of await items.all()) {
-    const box = await item.boundingBox();
-    // Items hidden at this size (e.g. "About" on a phone) have no box.
-    if (box && box.width > 0) boxes.push(box);
-  }
-  return boxes;
+  return (await visibleBoxes(items)).map(({ box }) => box);
+}
+
+function tapTargets(page: Page, pageName: string) {
+  const targets = [
+    'nav[aria-label="Main"] :is(a, button)',
+    "footer a",
+    '[role="group"] button',
+  ];
+  // The 404 page's ways back are a plain list of links.
+  if (pageName === "not-found") targets.push("main ul a");
+  return page.locator(targets.join(", "));
 }
 
 for (const size of SCREEN_SIZES) {
@@ -72,6 +109,84 @@ for (const size of SCREEN_SIZES) {
           }
         }
       });
+
+      if (size.width <= PHONE_WIDTH) {
+        test(`${target.name} has tap targets at least 44px tall`, async ({
+          page,
+        }) => {
+          await page.goto(target.url);
+
+          const targets = await visibleBoxes(tapTargets(page, target.name));
+          expect(targets.length).toBeGreaterThanOrEqual(4);
+          for (const { label, box } of targets) {
+            expect(box.height, `"${label}"`).toBeGreaterThanOrEqual(
+              MIN_TAP_TARGET,
+            );
+          }
+        });
+      }
+
+      if (size.width >= LAPTOP_WIDTH) {
+        test(`${target.name} uses the screen`, async ({ page }) => {
+          await page.goto(target.url);
+
+          const main = await boxOf(page.locator("main"));
+          expect(main.width).toBeGreaterThanOrEqual(MIN_LAPTOP_COLUMN_WIDTH);
+        });
+      }
+
+      if (target.name === "projects" && size.width >= LAPTOP_WIDTH) {
+        test(`projects shows cards side by side`, async ({ page }) => {
+          await page.goto(target.url);
+
+          const cards = page.getByRole("main").getByRole("article");
+          const first = await boxOf(cards.nth(0));
+          const second = await boxOf(cards.nth(1));
+          expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
+          expect(second.x).toBeGreaterThanOrEqual(first.x + first.width);
+        });
+      }
+
+      if (LONG_FORM_PAGES.includes(target.name)) {
+        test(`${target.name} keeps body lines readable`, async ({ page }) => {
+          await page.goto(target.url);
+
+          const paragraph = page.locator(".article-prose > p").first();
+          const width = (await boxOf(paragraph)).width;
+          expect(width).toBeLessThanOrEqual(
+            MAX_LINE_CH * (await characterWidth(paragraph)),
+          );
+        });
+      }
+
+      if (target.name === "post") {
+        test(`post keeps callouts and code blocks to the text width`, async ({
+          page,
+        }) => {
+          await page.goto(target.url);
+
+          const maxWidth =
+            MAX_LINE_CH *
+            (await characterWidth(page.locator(".article-prose > p").first()));
+          for (const block of [
+            page.getByRole("note").first(),
+            page.locator(".article-prose figure").first(),
+          ]) {
+            expect((await boxOf(block)).width).toBeLessThanOrEqual(maxWidth);
+          }
+        });
+      }
+
+      if (target.name === "case-study" && size.width >= LAPTOP_WIDTH) {
+        test(`case-study screenshot leaves the story above the fold`, async ({
+          page,
+        }) => {
+          await page.goto(target.url);
+
+          const screenshot = await boxOf(page.locator("main figure").first());
+          expect(screenshot.height).toBeLessThanOrEqual(size.height / 2);
+        });
+      }
     }
   });
 }

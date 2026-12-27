@@ -120,7 +120,7 @@ export function CommandPalette({
         onOpenChange={setIsOpen}
         label="Command menu"
         filter={matchesSearch}
-        overlayClassName="fixed inset-0 z-40 bg-foreground/30"
+        overlayClassName="fixed inset-0 z-40 bg-overlay"
         contentClassName="fixed top-[15vh] left-1/2 z-50 w-[min(520px,calc(100%-32px))] -translate-x-1/2 overflow-hidden rounded-xl border border-line bg-surface shadow-[0_20px_50px_rgba(0,0,0,0.25)]"
       >
         <Command.Input

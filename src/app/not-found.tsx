@@ -17,17 +17,26 @@ export function NotFoundContent() {
       </p>
       <ul className="mt-4 flex list-none gap-5 p-0">
         <li>
-          <a href={sectionHref("home", undefined)} className="text-accent">
+          <a
+            href={sectionHref("home", undefined)}
+            className="text-accent inline-flex min-h-11 items-center"
+          >
             Home
           </a>
         </li>
         <li>
-          <a href={sectionHref("projects", undefined)} className="text-accent">
+          <a
+            href={sectionHref("projects", undefined)}
+            className="text-accent inline-flex min-h-11 items-center"
+          >
             Projects
           </a>
         </li>
         <li>
-          <a href={sectionHref("blog", undefined)} className="text-accent">
+          <a
+            href={sectionHref("blog", undefined)}
+            className="text-accent inline-flex min-h-11 items-center"
+          >
             Blog
           </a>
         </li>

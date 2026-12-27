@@ -19,7 +19,9 @@ export function ExperienceList() {
               <h3 className="font-sans text-base font-semibold">
                 {entry.role} · {entry.company}
               </h3>
-              <p className="text-muted mt-1.5 mb-2.5">{entry.impact}</p>
+              <p className="text-muted mt-1.5 mb-2.5 max-w-[65ch]">
+                {entry.impact}
+              </p>
               <TagList tags={entry.tags} />
             </div>
           </div>

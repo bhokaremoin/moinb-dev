@@ -12,7 +12,7 @@ export function ContactBox() {
       <h2 id="contact-heading" className="text-[1.6rem]">
         {site.contact.heading}
       </h2>
-      <p className="text-muted">{site.contact.body}</p>
+      <p className="text-muted max-w-[65ch]">{site.contact.body}</p>
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
         <a
           href={`mailto:${site.email}`}

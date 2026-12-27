@@ -73,7 +73,9 @@ export default async function CaseStudyPage({
           ? `${project.title}: ${project.tagline}`
           : project.title}
       </h1>
-      <p className="text-muted mt-3 text-[1.08rem]">{project.summary}</p>
+      <p className="text-muted mt-3 max-w-[65ch] text-[1.08rem]">
+        {project.summary}
+      </p>
       {(project.liveUrl || project.repoUrl) && (
         <div className="mt-7 flex flex-wrap gap-3">
           {project.liveUrl && (

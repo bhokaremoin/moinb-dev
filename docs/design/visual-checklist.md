@@ -49,8 +49,8 @@ if they change there, change them here.
 
 - **Phone (390px):** no sideways scroll; tap targets at least 44px; nothing cut off.
 - **Tablet (768px):** the layout uses the extra width instead of looking like a stretched phone.
-- **Laptop (1280px) and wide (1440px):** the page uses the screen instead of leaving most of it
-  empty. (A measured width rule is added with the laptop layout change.)
+- **Laptop (1280px) and wide (1440px):** the main column is about 1100px; body text stays at
+  about 65 characters a line; project cards sit two across.
 
 ## Each page's purpose
 

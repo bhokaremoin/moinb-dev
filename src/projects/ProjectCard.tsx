@@ -24,7 +24,7 @@ export function ProjectCard({
         </div>
         <div className="min-w-0">
           <h3 className="text-[1.15rem]">{project.title}</h3>
-          <p className="text-muted mt-1.5 mb-2.5 text-[0.95rem]">
+          <p className="text-muted mt-1.5 mb-2.5 max-w-[65ch] text-[0.95rem]">
             {project.summary}
           </p>
           <TagList tags={project.stack} />
