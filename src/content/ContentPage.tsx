@@ -38,7 +38,7 @@ export function ContentPage({ slug }: { slug: string }) {
       <p className="eyebrow">
         /{slug} · updated {MONTH_YEAR.format(new Date(page.updated))}
       </p>
-      <h1 className="text-[clamp(1.9rem,5vw,2.6rem)] tracking-[-0.015em]">
+      <h1 className="mb-6 text-[clamp(1.9rem,5vw,2.6rem)] tracking-[-0.015em]">
         {page.title}
       </h1>
       <div className="article-prose">

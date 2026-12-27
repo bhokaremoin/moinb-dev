@@ -12,6 +12,7 @@
   --accent-soft: #e8ecfb;
   --code-bg: #f0f2f6;
   --status: #2fa86a;
+  --overlay: rgb(0 0 0 / 0.4);
   color-scheme: light;
 }
 
@@ -25,6 +26,7 @@
     --accent: #8fa3ff;
     --accent-soft: #1c2340;
     --code-bg: #1a1d25;
+    --overlay: rgb(0 0 0 / 0.6);
     color-scheme: dark;
   }
 }
@@ -38,6 +40,7 @@
   --accent: #8fa3ff;
   --accent-soft: #1c2340;
   --code-bg: #1a1d25;
+  --overlay: rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 
@@ -51,6 +54,7 @@
   --color-accent-soft: var(--accent-soft);
   --color-code: var(--code-bg);
   --color-status: var(--status);
+  --color-overlay: var(--overlay);
   --font-display: var(--font-bricolage), "Segoe UI", system-ui, sans-serif;
   --font-sans: var(--font-plex-sans), system-ui, -apple-system, sans-serif;
   --font-mono:
@@ -186,6 +190,18 @@
     overflow-x: auto;
     padding: 14px;
     font: 13px/1.6 var(--font-mono);
+    /* Scroll cue: the code-coloured covers scroll with the code and hide the edge shadows
+       until more code is hidden on that side. */
+    background:
+      linear-gradient(to right, var(--code-bg) 30%, transparent) left / 40px
+        100% no-repeat local,
+      linear-gradient(to left, var(--code-bg) 30%, transparent) right / 40px
+        100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.25), transparent)
+        left / 14px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.25), transparent)
+        right / 14px 100% no-repeat scroll,
+      var(--code-bg);
   }
 }
 

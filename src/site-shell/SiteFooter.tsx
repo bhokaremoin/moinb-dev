@@ -14,8 +14,8 @@ export function SiteFooter({
   year: number;
 }) {
   return (
-    <footer className="border-line border-t pt-7 pb-10">
-      <div className="page-column text-muted flex flex-wrap justify-between gap-4 text-[0.85rem]">
+    <footer className="border-line border-t pt-5 pb-8">
+      <div className="page-column text-muted flex flex-wrap items-center justify-between gap-x-4 text-[0.85rem]">
         <span>
           © {year} {site.name} · {site.builtWith}
         </span>
