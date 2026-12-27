@@ -4,6 +4,12 @@ import { PAGES, SCREEN_SIZES } from "../visual/targets";
 
 type Box = { x: number; y: number; width: number; height: number };
 
+const LAPTOP_WIDTH = 1280;
+// The column is 1120px; 1000 leaves room for the side padding.
+const MIN_LAPTOP_COLUMN_WIDTH = 1000;
+const MAX_LINE_CH = 70;
+const LONG_FORM_PAGES = ["post", "case-study"];
+
 async function boxOf(locator: Locator): Promise<Box> {
   const box = await locator.boundingBox();
   expect(box, "element should be on the page").not.toBeNull();
@@ -72,6 +78,38 @@ for (const size of SCREEN_SIZES) {
           }
         }
       });
+
+      if (size.width >= LAPTOP_WIDTH) {
+        test(`${target.name} uses the screen`, async ({ page }) => {
+          await page.goto(target.url);
+
+          const main = await boxOf(page.locator("main"));
+          expect(main.width).toBeGreaterThanOrEqual(MIN_LAPTOP_COLUMN_WIDTH);
+        });
+      }
+
+      if (LONG_FORM_PAGES.includes(target.name)) {
+        test(`${target.name} keeps body lines readable`, async ({ page }) => {
+          await page.goto(target.url);
+
+          const { width, characterWidth } = await page
+            .locator(".article-prose > p")
+            .first()
+            .evaluate((paragraph) => {
+              // CSS's `ch` unit is the width of "0" in the element's font.
+              const zero = document.createElement("span");
+              zero.textContent = "0";
+              paragraph.append(zero);
+              const measured = {
+                width: paragraph.getBoundingClientRect().width,
+                characterWidth: zero.getBoundingClientRect().width,
+              };
+              zero.remove();
+              return measured;
+            });
+          expect(width).toBeLessThanOrEqual(MAX_LINE_CH * characterWidth);
+        });
+      }
     }
   });
 }
