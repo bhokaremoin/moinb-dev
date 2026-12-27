@@ -3,7 +3,8 @@ import Link from "next/link";
 import { site } from "@content/site";
 import { type Section, sectionHref } from "@/routing/site-urls";
 
-const FOOTER_LINK_CLASS = "no-underline hover:text-foreground";
+const FOOTER_LINK_CLASS =
+  "inline-flex min-h-11 items-center no-underline hover:text-foreground";
 
 export function SiteFooter({
   section,

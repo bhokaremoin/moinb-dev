@@ -5,7 +5,7 @@ import { type Section, sectionHref } from "@/routing/site-urls";
 import { ThemeToggle } from "@/theme/ThemeToggle";
 
 const NAV_LINK_CLASS =
-  "text-[0.92rem] text-muted no-underline hover:text-foreground aria-[current=page]:text-foreground";
+  "inline-flex min-h-11 items-center text-[0.92rem] text-muted no-underline hover:text-foreground aria-[current=page]:text-foreground";
 
 /** `section` is undefined on pages served on any host, which makes every link absolute. */
 export function SiteNav({ section }: { section: Section | undefined }) {
@@ -16,12 +16,12 @@ export function SiteNav({ section }: { section: Section | undefined }) {
     <header className="border-line bg-background sticky top-0 z-10 border-b">
       <nav
         aria-label="Main"
-        className="page-column flex items-center gap-[18px] py-3.5"
+        className="page-column flex items-center gap-[18px] py-1.5"
       >
         <Link
           href={sectionHref("home", section, "/")}
           aria-label="moinb.dev home"
-          className="font-display mr-auto text-[1.1rem] font-bold no-underline"
+          className="font-display mr-auto inline-flex min-h-11 items-center text-[1.1rem] font-bold no-underline"
         >
           moin<span className="text-accent">b</span>.dev
         </Link>

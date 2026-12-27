@@ -4,7 +4,9 @@ import { PAGES, SCREEN_SIZES } from "../visual/targets";
 
 type Box = { x: number; y: number; width: number; height: number };
 
+const PHONE_WIDTH = 390;
 const LAPTOP_WIDTH = 1280;
+const MIN_TAP_TARGET = 44;
 // The column is 1120px; 1000 leaves room for the side padding.
 const MIN_LAPTOP_COLUMN_WIDTH = 1000;
 const MAX_LINE_CH = 70;
@@ -25,17 +27,34 @@ function overlaps(a: Box, b: Box) {
   );
 }
 
+async function visibleBoxes(items: Locator) {
+  const boxes: { label: string; box: Box }[] = [];
+  for (const item of await items.all()) {
+    const box = await item.boundingBox();
+    // Items hidden at this size (e.g. "About" on a phone) have no box.
+    if (box && box.width > 0) {
+      boxes.push({ label: (await item.textContent()) ?? "", box });
+    }
+  }
+  return boxes;
+}
+
 async function visibleNavItemBoxes(page: Page) {
   const items = page
     .getByRole("navigation", { name: "Main" })
     .locator("a, button");
-  const boxes: Box[] = [];
-  for (const item of await items.all()) {
-    const box = await item.boundingBox();
-    // Items hidden at this size (e.g. "About" on a phone) have no box.
-    if (box && box.width > 0) boxes.push(box);
-  }
-  return boxes;
+  return (await visibleBoxes(items)).map(({ box }) => box);
+}
+
+function tapTargets(page: Page, pageName: string) {
+  const targets = [
+    'nav[aria-label="Main"] :is(a, button)',
+    "footer a",
+    '[role="group"] button',
+  ];
+  // The 404 page's ways back are a plain list of links.
+  if (pageName === "not-found") targets.push("main ul a");
+  return page.locator(targets.join(", "));
 }
 
 for (const size of SCREEN_SIZES) {
@@ -78,6 +97,22 @@ for (const size of SCREEN_SIZES) {
           }
         }
       });
+
+      if (size.width <= PHONE_WIDTH) {
+        test(`${target.name} has tap targets at least 44px tall`, async ({
+          page,
+        }) => {
+          await page.goto(target.url);
+
+          const targets = await visibleBoxes(tapTargets(page, target.name));
+          expect(targets.length).toBeGreaterThanOrEqual(4);
+          for (const { label, box } of targets) {
+            expect(box.height, `"${label}"`).toBeGreaterThanOrEqual(
+              MIN_TAP_TARGET,
+            );
+          }
+        });
+      }
 
       if (size.width >= LAPTOP_WIDTH) {
         test(`${target.name} uses the screen`, async ({ page }) => {
