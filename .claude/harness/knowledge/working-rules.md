@@ -18,6 +18,10 @@
   Artifact when the document changes.
 - **Work on your own**: run commands and make routine decisions yourself instead of asking me; I often
   drive sessions from my phone and can't run anything. Commit and push finished work and say you did.
+- **Take finished work all the way**: open the PR, run the review, fix Critical and High findings
+  and report back. Wait for my go-ahead only to merge.
+- **Ready to try**: set it up on my machine or phone (or give exact steps), and save those steps in
+  the README.
 - **Talking to me**: answer status questions with a short TLDR, the PR links and exactly what you
   need from me. Explain unfamiliar terms, and why a step is needed, in plain words.
 - **Review findings**: fix only Critical and High; skip Medium and Low unless I ask.
