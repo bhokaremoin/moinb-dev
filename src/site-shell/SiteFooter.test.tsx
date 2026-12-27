@@ -7,7 +7,7 @@ describe("SiteFooter", () => {
   it("shows the copyright year and the built-with note", () => {
     render(<SiteFooter section="home" year={2026} />);
 
-    expect(screen.getByText(/© 2026 Moin B/)).toHaveTextContent(
+    expect(screen.getByText(/© 2026 Moin Bhokare/)).toHaveTextContent(
       "Built with Next.js",
     );
   });

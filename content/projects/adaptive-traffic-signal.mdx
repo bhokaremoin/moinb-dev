@@ -1,0 +1,43 @@
+---
+title: Adaptive Traffic Signal
+tagline: green time based on the queue
+summary: A computer vision prototype that counts vehicles in each lane and sets the signal's green time to match.
+date: 2022-12-31
+type: Machine learning
+stack: [Python, YOLOv7, OpenCV, ONNX Runtime]
+role: College project, IIIT Pune
+timeline: August to December 2022
+users: Prototype
+repoUrl: https://github.com/bhokaremoin/Adaptive-Traffic-Signal-Based-On-Traffic-Density
+featured: true
+architecture: [Lane photos, YOLOv7 detection, Vehicle count, Signal timing]
+metrics:
+  - { value: "4", label: lanes timed together }
+  - { value: 15s, label: green time for a quiet lane }
+  - { value: 50s, label: green time for a busy lane }
+---
+
+## The problem
+
+Fixed-time signals give an empty lane as much green time as a full one.
+
+## Constraints
+
+- Use ordinary photos of each lane rather than sensors in the road.
+- Handle the varied traffic of Indian roads.
+
+## Architecture
+
+<ArchitectureDiagram />
+
+## Key decisions
+
+**A small, ready-made detector.** The prototype uses the tiny version of YOLOv7 to count vehicles, and the timing logic is built on top of that count.
+
+**Three timing levels.** Fewer than 3 vehicles gets 15 seconds of green, 3 to 9 gets 30, and 10 or more gets 50. Each lane's red time is the sum of the other lanes' green times.
+
+## Results
+
+The prototype runs on still photos in a notebook. It has not been connected to live cameras or a real signal.
+
+<MetricCards />

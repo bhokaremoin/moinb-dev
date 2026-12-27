@@ -27,7 +27,7 @@ export function ExperienceList() {
           </div>
         ))}
       </div>
-      <MoreLink href={site.resumePath}>View full résumé →</MoreLink>
+      <MoreLink href={site.resumeUrl}>View full résumé →</MoreLink>
     </PageSection>
   );
 }

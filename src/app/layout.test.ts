@@ -12,7 +12,7 @@ vi.mock("next/font/google", () => ({
 describe("site metadata", () => {
   it("titles pages after the site, with a default for pages without their own", () => {
     expect(metadata.title).toEqual({
-      default: "Moin B · Full-stack developer",
+      default: "Moin Bhokare · Full-stack developer",
       template: "%s · moinb.dev",
     });
   });

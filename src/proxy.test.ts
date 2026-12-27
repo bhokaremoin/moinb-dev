@@ -10,10 +10,10 @@ function requestFor(url: string) {
 
 describe("proxy", () => {
   it("rewrites a section subdomain into its internal route", () => {
-    const response = proxy(requestFor("https://projects.moinb.dev/ledgerly"));
+    const response = proxy(requestFor("https://projects.moinb.dev/devutility"));
 
     expect(response.headers.get("x-middleware-rewrite")).toBe(
-      "https://projects.moinb.dev/projects/ledgerly",
+      "https://projects.moinb.dev/projects/devutility",
     );
   });
 

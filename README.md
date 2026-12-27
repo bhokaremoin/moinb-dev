@@ -37,7 +37,9 @@ Browsers resolve `*.localhost` to your machine, so no `/etc/hosts` changes are n
 - **Posts**: `content/posts/*.mdx` with `title, date, tags, til, summary`. Code blocks take a
   filename with ` ```ts title="file.ts" `; use `<Callout>` for asides.
 - **/now and /uses**: `content/pages/*.mdx`
-- **Résumé**: replace `public/resume.pdf`
+- **Résumé**: `resumeUrl` in `content/site.ts`. It links to Google Drive because the PDF has a
+  phone number and this repo is public. To update it, use **Manage versions** on the Drive file; the
+  link stays the same.
 
 Everything seeded from the design demo is marked `PLACEHOLDER`.
 

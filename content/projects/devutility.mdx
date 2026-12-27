@@ -1,0 +1,53 @@
+---
+title: DevUtility
+tagline: clipboard history and snippets, one shortcut away
+summary: A macOS menu-bar app with clipboard history and code snippets, each opened by its own global shortcut.
+date: 2026-12-20
+type: Open source
+stack: [React Native, Swift, TypeScript]
+role: Solo, design to release
+timeline: Started March 2026, ongoing
+users: Mac developers, via Homebrew
+repoUrl: https://github.com/bhokaremoin/DevUtility
+featured: true
+architecture:
+  [Global shortcut, Swift panels, React Native UI, Local storage on the Mac]
+metrics:
+  - { value: "2", label: tools in one app }
+  - { value: "15", label: recent copies kept }
+  - { value: "1", label: shortcut press to open either tool }
+---
+
+## The problem
+
+The first version was one floating window with tabs, behind one shortcut. Opening it often took a second click, because the window appeared but ignored the keyboard. Clipboard history and snippets were also bundled together, when I usually wanted just one of them.
+
+## Constraints
+
+- It has to be ready for typing the moment it opens, whichever app is in front.
+- Clipboard and Snippets need to behave differently: one closes when you click away, the other stays open while you work.
+- Upgrading must keep existing snippets and clipboard history.
+
+## Architecture
+
+Swift owns the windows, menu-bar icons and shortcuts. React Native draws what is inside each panel.
+
+<ArchitectureDiagram />
+
+## Key decisions
+
+**One panel per tool, not tabs.** Each tool has its own icon, shortcut, and rules for where it opens and how it closes. Tools are declared in one registry, so there is a clear place to add the next one.
+
+**Panels that take the keyboard without activating the app.** macOS can decline an app's request to come to the front, which is why keystrokes were lost. A non-activating panel receives them without asking.
+
+**Tests that press real keys.** Apple's UI test framework activates the app before typing, which hid the focus bug. The tests for it send key events the way a keyboard does.
+
+## Results
+
+It installs and updates through Homebrew. Publishing a GitHub release builds the app and updates the Homebrew listing.
+
+<MetricCards />
+
+## What I'd do differently
+
+Start with separate tools and end-to-end tests. The app began with neither, and adding both later meant restructuring it.

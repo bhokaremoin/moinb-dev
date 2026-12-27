@@ -28,7 +28,11 @@ export const PAGES: readonly PageTarget[] = [
   { name: "now", url: `${ROOT_URL}/now`, expectedStatus: 200 },
   { name: "uses", url: `${ROOT_URL}/uses`, expectedStatus: 200 },
   { name: "projects", url: `${PROJECTS_URL}/`, expectedStatus: 200 },
-  { name: "case-study", url: `${PROJECTS_URL}/ledgerly`, expectedStatus: 200 },
+  {
+    name: "case-study",
+    url: `${PROJECTS_URL}/devutility`,
+    expectedStatus: 200,
+  },
   { name: "blog", url: `${BLOG_URL}/`, expectedStatus: 200 },
   { name: "post", url: `${BLOG_URL}/rest-to-trpc`, expectedStatus: 200 },
   {

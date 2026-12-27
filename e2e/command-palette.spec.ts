@@ -10,10 +10,10 @@ test("the command palette jumps to a case study on another subdomain", async ({
   await page.waitForLoadState("networkidle");
 
   await page.keyboard.press("ControlOrMeta+k");
-  await page.getByRole("combobox").fill("ledgerly");
+  await page.getByRole("combobox").fill("devutility");
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(`${PROJECTS_URL}/ledgerly`);
+  await expect(page).toHaveURL(`${PROJECTS_URL}/devutility`);
 });
 
 test("the nav button opens the command palette", async ({ page }) => {

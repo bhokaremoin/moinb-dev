@@ -17,24 +17,29 @@ describe("CaseStudyPage", () => {
     const slugs = (await generateStaticParams()).map((params) => params.slug);
 
     expect(slugs).toEqual(
-      expect.arrayContaining(["ledgerly", "shipnote", "queueless"]),
+      expect.arrayContaining([
+        "devutility",
+        "moinb-dev",
+        "askgpt",
+        "adaptive-traffic-signal",
+      ]),
     );
-    expect(slugs).not.toContain("dotfiles");
+    expect(slugs).not.toContain("qr-code-generator");
   });
 
   it("opens with a back link, the title and the summary", async () => {
-    await renderCaseStudy("ledgerly");
+    await renderCaseStudy("devutility");
 
     expect(
       screen.getByRole("link", { name: "← All projects" }),
     ).toHaveAttribute("href", "/");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Ledgerly: splitting rent without the spreadsheet",
+      "DevUtility: clipboard history and snippets, one shortcut away",
     );
   });
 
   it("offers live and source links only when they exist", async () => {
-    await renderCaseStudy("ledgerly");
+    await renderCaseStudy("moinb-dev");
     expect(
       screen.getByRole("link", { name: "Live site ↗" }),
     ).toBeInTheDocument();
@@ -44,7 +49,7 @@ describe("CaseStudyPage", () => {
   });
 
   it("hides the live link for a project without a live site", async () => {
-    await renderCaseStudy("shipnote");
+    await renderCaseStudy("askgpt");
 
     expect(
       screen.queryByRole("link", { name: "Live site ↗" }),
@@ -52,7 +57,7 @@ describe("CaseStudyPage", () => {
   });
 
   it("lists role, timeline, stack and users as facts", async () => {
-    await renderCaseStudy("ledgerly");
+    await renderCaseStudy("devutility");
 
     const facts = screen.getByText("Role").closest("dl")!;
     expect(
@@ -60,11 +65,11 @@ describe("CaseStudyPage", () => {
         .getAllByRole("term")
         .map((term) => term.textContent),
     ).toEqual(["Role", "Timeline", "Stack", "Users"]);
-    expect(facts).toHaveTextContent("Next.js, tRPC, Postgres");
+    expect(facts).toHaveTextContent("React Native, Swift, TypeScript");
   });
 
   it("follows the case-study template", async () => {
-    await renderCaseStudy("ledgerly");
+    await renderCaseStudy("devutility");
 
     expect(
       screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent),
@@ -79,24 +84,25 @@ describe("CaseStudyPage", () => {
   });
 
   it("draws the architecture and the result metrics", async () => {
-    await renderCaseStudy("ledgerly");
+    await renderCaseStudy("devutility");
 
     expect(
       screen.getByRole("list", { name: "Architecture" }),
-    ).toHaveTextContent("tRPC API");
-    expect(screen.getByText("0.9s")).toBeInTheDocument();
-    expect(screen.getByText("load on 3G")).toBeInTheDocument();
+    ).toHaveTextContent("Swift panels");
+    expect(screen.getByText("15")).toBeInTheDocument();
+    expect(screen.getByText("recent copies kept")).toBeInTheDocument();
   });
 
   it("links to the neighbouring case studies", async () => {
-    await renderCaseStudy("shipnote");
+    await renderCaseStudy("moinb-dev");
 
     expect(
-      screen.getByRole("link", { name: "Previous Ledgerly" }),
-    ).toHaveAttribute("href", "/ledgerly");
-    expect(
-      screen.getByRole("link", { name: "Next Queueless" }),
-    ).toHaveAttribute("href", "/queueless");
+      screen.getByRole("link", { name: "Previous DevUtility" }),
+    ).toHaveAttribute("href", "/devutility");
+    expect(screen.getByRole("link", { name: "Next AskGPT" })).toHaveAttribute(
+      "href",
+      "/askgpt",
+    );
   });
 
   it("is not found for an unknown slug", async () => {
@@ -107,16 +113,16 @@ describe("CaseStudyPage", () => {
 describe("case study metadata", () => {
   it("is canonical on the projects host with its own share image", async () => {
     const metadata = await generateMetadata({
-      params: Promise.resolve({ slug: "ledgerly" }),
+      params: Promise.resolve({ slug: "devutility" }),
       searchParams: Promise.resolve({}),
     });
 
-    expect(metadata.title).toBe("Ledgerly");
+    expect(metadata.title).toBe("DevUtility");
     expect(metadata.alternates?.canonical).toBe(
-      "https://projects.moinb.dev/ledgerly",
+      "https://projects.moinb.dev/devutility",
     );
     expect(metadata.openGraph).toMatchObject({
-      images: [{ url: "https://projects.moinb.dev/ledgerly/og.png" }],
+      images: [{ url: "https://projects.moinb.dev/devutility/og.png" }],
     });
   });
 });

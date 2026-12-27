@@ -28,7 +28,7 @@ describe("HomePage", () => {
     );
     expect(screen.getByRole("link", { name: "Résumé (PDF)" })).toHaveAttribute(
       "href",
-      "/resume.pdf",
+      "https://drive.google.com/file/d/13wB-jFjIge6XmtPjEkWAg6OXRDXbkEDP/view",
     );
     expect(screen.getByRole("link", { name: "Get in touch" })).toHaveAttribute(
       "href",
@@ -55,7 +55,7 @@ describe("HomePage", () => {
 
     const experience = screen.getByRole("region", { name: "Experience" });
     expect(
-      within(experience).getByText("Software Engineer · Acme Fintech"),
+      within(experience).getByText("Senior Fullstack Engineer · BrowserStack"),
     ).toBeInTheDocument();
     expect(
       within(experience)
@@ -71,8 +71,8 @@ describe("HomePage", () => {
     const cards = within(featured).getAllByRole("article");
     expect(cards).toHaveLength(3);
     expect(
-      within(featured).getByRole("link", { name: /Ledgerly/ }),
-    ).toHaveAttribute("href", "https://projects.moinb.dev/ledgerly");
+      within(featured).getByRole("link", { name: /DevUtility/ }),
+    ).toHaveAttribute("href", "https://projects.moinb.dev/devutility");
     expect(
       within(featured).getByRole("link", {
         name: /All projects on projects.moinb.dev/,
@@ -102,7 +102,9 @@ describe("HomePage", () => {
     renderHome();
 
     const contact = screen.getByRole("region", { name: "Let's work together" });
-    expect(within(contact).getByText("hello@moinb.dev")).toBeInTheDocument();
+    expect(
+      within(contact).getByText("bhokaremoin@gmail.com"),
+    ).toBeInTheDocument();
     expect(
       within(contact).getByRole("button", { name: "Copy email" }),
     ).toBeInTheDocument();
@@ -113,7 +115,7 @@ describe("home page metadata", () => {
   it("is the canonical root of the site", () => {
     expect(metadata.alternates?.canonical).toBe("https://moinb.dev/");
     expect(metadata.title).toEqual({
-      absolute: "Moin B · Full-stack developer",
+      absolute: "Moin Bhokare · Full-stack developer",
     });
   });
 });
