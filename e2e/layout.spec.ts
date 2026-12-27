@@ -18,6 +18,18 @@ async function boxOf(locator: Locator): Promise<Box> {
   return box as Box;
 }
 
+/** The width of CSS's `ch` unit (the glyph "0") in the element's font. */
+async function characterWidth(element: Locator) {
+  return element.evaluate((node) => {
+    const zero = document.createElement("span");
+    zero.textContent = "0";
+    node.append(zero);
+    const width = zero.getBoundingClientRect().width;
+    zero.remove();
+    return width;
+  });
+}
+
 function overlaps(a: Box, b: Box) {
   return (
     a.x < b.x + b.width &&
@@ -139,22 +151,40 @@ for (const size of SCREEN_SIZES) {
         test(`${target.name} keeps body lines readable`, async ({ page }) => {
           await page.goto(target.url);
 
-          const { width, characterWidth } = await page
-            .locator(".article-prose > p")
-            .first()
-            .evaluate((paragraph) => {
-              // CSS's `ch` unit is the width of "0" in the element's font.
-              const zero = document.createElement("span");
-              zero.textContent = "0";
-              paragraph.append(zero);
-              const measured = {
-                width: paragraph.getBoundingClientRect().width,
-                characterWidth: zero.getBoundingClientRect().width,
-              };
-              zero.remove();
-              return measured;
-            });
-          expect(width).toBeLessThanOrEqual(MAX_LINE_CH * characterWidth);
+          const paragraph = page.locator(".article-prose > p").first();
+          const width = (await boxOf(paragraph)).width;
+          expect(width).toBeLessThanOrEqual(
+            MAX_LINE_CH * (await characterWidth(paragraph)),
+          );
+        });
+      }
+
+      if (target.name === "post") {
+        test(`post keeps callouts and code blocks to the text width`, async ({
+          page,
+        }) => {
+          await page.goto(target.url);
+
+          const maxWidth =
+            MAX_LINE_CH *
+            (await characterWidth(page.locator(".article-prose > p").first()));
+          for (const block of [
+            page.getByRole("note").first(),
+            page.locator(".article-prose figure").first(),
+          ]) {
+            expect((await boxOf(block)).width).toBeLessThanOrEqual(maxWidth);
+          }
+        });
+      }
+
+      if (target.name === "case-study" && size.width >= LAPTOP_WIDTH) {
+        test(`case-study screenshot leaves the story above the fold`, async ({
+          page,
+        }) => {
+          await page.goto(target.url);
+
+          const screenshot = await boxOf(page.locator("main figure").first());
+          expect(screenshot.height).toBeLessThanOrEqual(size.height / 2);
         });
       }
     }
