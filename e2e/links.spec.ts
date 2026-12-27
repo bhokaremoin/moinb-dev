@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { E2E_ROOT_DOMAIN } from "../playwright.config";
+import { E2E_ROOT_DOMAIN } from "../playwright.server";
 import { BLOG_URL, PROJECTS_URL, ROOT_URL } from "./hosts";
 
 function isSiteUrl(url: URL): boolean {
