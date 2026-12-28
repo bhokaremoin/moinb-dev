@@ -177,7 +177,7 @@ describe("CommandPalette", () => {
 
     await userEvent.click(screen.getByRole("option", { name: /Copy email/ }));
 
-    expect(writeText).toHaveBeenCalledWith("hello@moinb.dev");
+    expect(writeText).toHaveBeenCalledWith("bhokaremoin@gmail.com");
     expect(await screen.findByRole("status")).toHaveTextContent("Email copied");
   });
 
@@ -189,7 +189,7 @@ describe("CommandPalette", () => {
     await userEvent.click(screen.getByRole("option", { name: /Copy email/ }));
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "Couldn't copy. Email me at hello@moinb.dev",
+      "Couldn't copy. Email me at bhokaremoin@gmail.com",
     );
   });
 
@@ -218,7 +218,9 @@ describe("CommandPalette", () => {
     await screen.findByText(/Couldn't copy/);
 
     act(() => vi.advanceTimersByTime(60_000));
-    expect(screen.getByRole("status")).toHaveTextContent("hello@moinb.dev");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "bhokaremoin@gmail.com",
+    );
 
     await user.keyboard("{Control>}k{/Control}");
     expect(screen.getByRole("status")).toBeEmptyDOMElement();

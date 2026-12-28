@@ -1,5 +1,3 @@
-// PLACEHOLDER: sample profile from the design demo. Replace every value with your real details.
-
 export type ExperienceEntry = {
   period: string;
   role: string;
@@ -15,7 +13,7 @@ export type SiteProfile = {
   headline: { before: string; emphasis: string; after: string };
   intro: string;
   email: string;
-  resumePath: string;
+  resumeUrl: string;
   socials: { github: string; linkedin: string };
   experience: ExperienceEntry[];
   contact: { heading: string; body: string };
@@ -23,7 +21,7 @@ export type SiteProfile = {
 };
 
 export const site: SiteProfile = {
-  name: "Moin B",
+  name: "Moin Bhokare",
   status: "Open to full-stack roles",
   location: "Pune, India",
   headline: {
@@ -32,34 +30,51 @@ export const site: SiteProfile = {
     after: " to pixel.",
   },
   intro:
-    "Full-stack developer with 3 years of experience shipping TypeScript, React, Node.js and PostgreSQL apps. I care about fast interfaces, clean APIs and writing down what I learn.",
-  email: "hello@moinb.dev",
-  resumePath: "/resume.pdf",
+    "Senior full-stack engineer at BrowserStack, working on Percy, its visual testing suite. Before that I built billing, search and AI code generation features at SuperAGI. IIIT Pune graduate and Smart India Hackathon 2023 winner.",
+  email: "bhokaremoin@gmail.com",
+  // Linked rather than kept in public/: the PDF has a phone number, and this repo is public.
+  resumeUrl:
+    "https://drive.google.com/file/d/13wB-jFjIge6XmtPjEkWAg6OXRDXbkEDP/view",
   socials: {
     github: "https://github.com/bhokaremoin",
-    linkedin: "https://www.linkedin.com/",
+    linkedin: "https://www.linkedin.com/in/moinbhokare",
   },
   experience: [
     {
-      period: "2024 — Now",
-      role: "Software Engineer",
-      company: "Acme Fintech",
+      period: "Dec 2024 — Now",
+      role: "Senior Fullstack Engineer",
+      company: "BrowserStack",
       impact:
-        "Lead developer on the merchant dashboard used by 4,000+ businesses. Cut page load time by 45% by moving reports to server components and streaming.",
-      tags: ["Next.js", "TypeScript", "PostgreSQL", "AWS"],
+        "Work on Percy, BrowserStack's visual testing suite. Joined as a Full Stack Developer and was promoted to senior in October 2026.",
+      tags: ["Visual testing"],
     },
     {
-      period: "2022 — 2024",
-      role: "Full-Stack Developer",
-      company: "Brightloop",
+      period: "Jul — Nov 2024",
+      role: "Software Development Engineer",
+      company: "SuperAGI",
       impact:
-        "Built the booking and payments flow for a SaaS product from scratch. Owned the REST API, Stripe integration and CI pipeline.",
-      tags: ["React", "Node.js", "Express", "Redis"],
+        "Cut web socket costs by 40% by moving from Pusher to MQTT on EMQX Cloud. Engineered the SuperCoder code generation pipeline with the research team, and built the filter and search service for the sales CRM.",
+      tags: [
+        "Go",
+        "FastAPI",
+        "Ruby on Rails",
+        "PostgreSQL",
+        "OpenSearch",
+        "Kubernetes",
+      ],
+    },
+    {
+      period: "Jan — Jun 2024",
+      role: "Software Development Engineer Intern",
+      company: "SuperAGI",
+      impact:
+        "Owned the Stripe card integration for prepaid billing, automated the billing jobs and raised test coverage from 45% to 93%. Built an A/B testing framework from scratch, used in the launch of 4 key features.",
+      tags: ["FastAPI", "Celery", "PostgreSQL", "Redis", "Next.js", "Vue.js"],
     },
   ],
   contact: {
     heading: "Let's work together",
-    body: "I'm looking for full-stack roles and occasional freelance work. I usually reply within a day.",
+    body: "I'm open to full-stack roles. Email is the best way to reach me.",
   },
   builtWith: "Built with Next.js, Tailwind & MDX",
 };

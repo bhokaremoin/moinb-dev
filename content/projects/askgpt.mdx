@@ -1,0 +1,38 @@
+---
+title: AskGPT
+tagline: ask questions about a YouTube video
+summary: A web app that transcribes a YouTube video and answers questions about it from the transcript.
+date: 2023-04-21
+type: AI
+stack: [LangChain, OpenAI API, Pinecone, React, Node.js, MongoDB]
+role: Solo
+timeline: March to April 2023
+users: Personal project
+featured: true
+architecture: [Video audio, Whisper transcript, Pinecone vectors, OpenAI answer]
+---
+
+## The problem
+
+Finding one answer in a long video means scrubbing through it. I wanted to type a question and get the answer from what was said.
+
+## Constraints
+
+- Answers should come from the video's transcript, not from the model's general knowledge.
+- A long transcript is too much to send with every question.
+
+## Architecture
+
+<ArchitectureDiagram />
+
+## Key decisions
+
+**Search first, then answer.** The transcript is split into small chunks and stored as embeddings in Pinecone. Each question retrieves the closest chunks, and only those go to the model.
+
+**Compress the audio before transcribing.** ffmpeg reduces the audio to 32 kbps before it goes to OpenAI's Whisper API, which keeps the upload small.
+
+**Prepare once, answer many times.** Transcribing and indexing run in a separate setup step, so a question only needs a search and an answer from the model.
+
+## Results
+
+A question-and-answer app for one video at a time. Changing the video means running the setup step again.

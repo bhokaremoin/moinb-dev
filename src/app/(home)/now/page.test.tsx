@@ -10,7 +10,7 @@ describe("NowPage", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "What I'm doing now" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("/now · updated Oct 2026")).toBeInTheDocument();
+    expect(screen.getByText("/now · updated Dec 2026")).toBeInTheDocument();
     expect(
       screen.getByText("Interviewing for full-stack roles."),
     ).toBeInTheDocument();

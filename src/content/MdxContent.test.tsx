@@ -6,7 +6,7 @@ import { posts, projects } from "#site/content";
 import { MdxContent } from "./MdxContent";
 
 const restToTrpc = posts.find((post) => post.slug === "rest-to-trpc")!;
-const ledgerly = projects.find((project) => project.slug === "ledgerly")!;
+const devutility = projects.find((project) => project.slug === "devutility")!;
 
 describe("MdxContent", () => {
   it("renders compiled MDX with anchored headings", () => {
@@ -29,7 +29,7 @@ describe("MdxContent", () => {
   it("renders components supplied by the page in place of MDX tags", () => {
     render(
       <MdxContent
-        code={ledgerly.content}
+        code={devutility.content}
         components={{
           ArchitectureDiagram: () => <p>diagram here</p>,
           MetricCards: () => <p>metrics here</p>,

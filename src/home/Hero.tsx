@@ -24,7 +24,7 @@ export function Hero() {
         <ButtonLink href={sectionHref("projects", "home")} variant="primary">
           See my work →
         </ButtonLink>
-        <ButtonLink href={site.resumePath}>Résumé (PDF)</ButtonLink>
+        <ButtonLink href={site.resumeUrl}>Résumé (PDF)</ButtonLink>
         <ButtonLink href="#contact">Get in touch</ButtonLink>
       </div>
     </div>

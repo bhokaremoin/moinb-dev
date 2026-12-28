@@ -15,11 +15,11 @@ describe("ProjectsPage", () => {
   it("shows a card for every case study, linking within the projects host", () => {
     render(<ProjectsPage />);
 
-    expect(screen.getByRole("link", { name: /Ledgerly/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /DevUtility/ })).toHaveAttribute(
       "href",
-      "/ledgerly",
+      "/devutility",
     );
-    expect(screen.getAllByRole("article")).toHaveLength(3);
+    expect(screen.getAllByRole("article")).toHaveLength(4);
   });
 
   it("keeps headings in order for screen readers, with case studies under their own heading", () => {
@@ -27,13 +27,13 @@ describe("ProjectsPage", () => {
 
     expect(
       screen.getAllByRole("heading").map((heading) => heading.tagName),
-    ).toEqual(["H1", "H2", "H3", "H3", "H3", "H2"]);
+    ).toEqual(["H1", "H2", "H3", "H3", "H3", "H3", "H2"]);
   });
 
   it("has an archive covering every project", () => {
     render(<ProjectsPage />);
 
-    expect(screen.getByRole("table")).toHaveTextContent("dotfiles");
+    expect(screen.getByRole("table")).toHaveTextContent("QR Code Generator");
   });
 });
 

@@ -1,0 +1,40 @@
+---
+title: moinb.dev
+tagline: one app, three subdomains
+summary: "This site: a portfolio, project case studies and a blog, served from one Next.js app on three subdomains."
+date: 2026-10-27
+type: Full-stack
+stack: [Next.js, TypeScript, Tailwind CSS, MDX]
+role: Solo, built with Claude Code
+timeline: Started October 2026, ongoing
+users: You, right now
+liveUrl: https://moinb.dev
+repoUrl: https://github.com/bhokaremoin/moinb-dev
+architecture: [Three hosts, Next.js proxy, App Router pages, MDX content]
+---
+
+## The problem
+
+I wanted a home page, project case studies and a blog that each have their own address but look and behave like one site.
+
+## Constraints
+
+- One codebase and one deployment for all three hosts.
+- Preview deployments have a single URL, so the same pages must also work without subdomains.
+- The light or dark theme has to follow a visitor from one subdomain to another.
+
+## Architecture
+
+<ArchitectureDiagram />
+
+## Key decisions
+
+**Route by host in one place.** A small function decides what each host and path should serve, instead of spreading that logic across the pages.
+
+**Keep the theme in a cookie on the root domain.** Browser storage is separate for each subdomain, but a cookie can be shared. It is applied before the first paint, so the page doesn't flash.
+
+**Check content at build time.** Posts and projects are MDX files with a schema. A missing field fails the build instead of reaching a visitor.
+
+## Results
+
+Automated tests run against a production build on every change. They check that every internal link works and that unknown pages return a real 404.

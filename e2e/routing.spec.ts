@@ -13,10 +13,10 @@ test("the projects subdomain serves the projects index", async ({ page }) => {
 test("a project slug on the projects subdomain serves its case study", async ({
   page,
 }) => {
-  await page.goto(`${PROJECTS_URL}/ledgerly`);
+  await page.goto(`${PROJECTS_URL}/devutility`);
 
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Ledgerly",
+    "DevUtility",
   );
 });
 
@@ -31,9 +31,9 @@ test("a post slug on the blogs subdomain serves the post", async ({ page }) => {
 test("internal section paths on the root host redirect to their subdomain", async ({
   page,
 }) => {
-  await page.goto(`${ROOT_URL}/projects/ledgerly`);
+  await page.goto(`${ROOT_URL}/projects/devutility`);
 
-  await expect(page).toHaveURL(`${PROJECTS_URL}/ledgerly`);
+  await expect(page).toHaveURL(`${PROJECTS_URL}/devutility`);
 });
 
 test("shared files are served on every subdomain", async ({ request }) => {
@@ -65,7 +65,7 @@ test("an unknown page on the root host is a 404", async ({ request }) => {
 test("the nav moves between subdomains", async ({ page }) => {
   await page.goto(`${PROJECTS_URL}/`);
 
-  await page.getByRole("link", { name: "Blog" }).click();
+  await page.getByRole("link", { name: "Blog", exact: true }).click();
 
   await expect(page).toHaveURL(`${BLOG_URL}/`);
   await expect(
@@ -74,7 +74,7 @@ test("the nav moves between subdomains", async ({ page }) => {
 });
 
 test("archive-only projects have no case study page", async ({ request }) => {
-  const response = await request.get(`${PROJECTS_URL}/dotfiles`);
+  const response = await request.get(`${PROJECTS_URL}/qr-code-generator`);
 
   expect(response.status()).toBe(404);
 });

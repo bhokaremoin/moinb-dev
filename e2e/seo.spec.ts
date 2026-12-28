@@ -7,7 +7,7 @@ const HOSTS = [
   {
     name: "projects",
     url: PROJECTS_URL,
-    samplePage: `${PROJECTS_URL}/ledgerly`,
+    samplePage: `${PROJECTS_URL}/devutility`,
   },
   { name: "blog", url: BLOG_URL, samplePage: `${BLOG_URL}/rest-to-trpc` },
 ];
@@ -55,7 +55,7 @@ test("every page's share image is a png that loads", async ({
 }) => {
   for (const url of [
     `${ROOT_URL}/`,
-    `${PROJECTS_URL}/ledgerly`,
+    `${PROJECTS_URL}/devutility`,
     `${BLOG_URL}/rest-to-trpc`,
   ]) {
     await page.goto(url);
