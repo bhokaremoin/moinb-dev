@@ -9,7 +9,7 @@ type Status = "loading" | "animated" | "still" | "unavailable";
 const VISIBLE_SHARE_TO_START = 0.35;
 
 /**
- * A 3D miniature of Jarvis, Moin's AI agent, that waves hello, then works at a desk.
+ * A 3D miniature of Jarvis, Moin's AI agent, that waves hello, then works in a lab.
  * three.js is imported only once the miniature is on screen, so it never delays the hero text.
  */
 export function HeroMiniature({ greeting }: { greeting: string }) {
@@ -101,7 +101,7 @@ export function HeroMiniature({ greeting }: { greeting: string }) {
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label="A 3D miniature of Jarvis, Moin's AI agent, working at a standing desk with three monitors"
+        aria-label="A 3D miniature of Jarvis, Moin's AI agent, working in a lab with three monitors, server racks and holograms"
         className={`size-full transition-opacity duration-500 ${
           status === "loading" ? "opacity-0" : "opacity-100"
         }`}

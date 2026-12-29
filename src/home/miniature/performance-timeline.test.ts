@@ -1,21 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  glanceAtVisitor,
   greetingSeconds,
   performanceAt,
   popSize,
-  PROJECT_CYCLE_SECONDS,
-  PROJECT_PIECE_COUNT,
-  projectPieceSize,
+  ROUTINE_SECONDS,
   typedShare,
+  workRoutineAt,
 } from "./performance-timeline";
-
-function pieceSizesAt(secondsTyping: number) {
-  return Array.from({ length: PROJECT_PIECE_COUNT }, (_, index) =>
-    projectPieceSize(index, secondsTyping),
-  );
-}
 
 describe("the intro", () => {
   it("starts with Jarvis alone, facing the visitor and looking around", () => {
@@ -74,14 +66,6 @@ describe("popSize", () => {
   });
 });
 
-describe("glanceAtVisitor", () => {
-  it("looks up for a moment, then goes back to the screens", () => {
-    expect(glanceAtVisitor(1)).toBe(0);
-    expect(glanceAtVisitor(5.4)).toBe(1);
-    expect(glanceAtVisitor(7)).toBe(0);
-  });
-});
-
 describe("typedShare", () => {
   it("types lines one after another", () => {
     expect(typedShare(0, 6, 0.8)).toBe(1);
@@ -91,19 +75,41 @@ describe("typedShare", () => {
   });
 });
 
-describe("projectPieceSize", () => {
-  it("starts with an empty desk", () => {
-    expect(pieceSizesAt(0)).toEqual([0, 0, 0]);
+describe("workRoutineAt", () => {
+  it("starts by typing, with no windows and the hologram left alone", () => {
+    expect(workRoutineAt(1)).toMatchObject({
+      reaching: 0,
+      shaping: 0,
+      stretch: 0,
+      windows: [{ size: 0 }, { size: 0 }],
+    });
   });
 
-  it("adds the pieces one at a time", () => {
-    expect(pieceSizesAt(3)).toEqual([1, 0, 0]);
-    expect(pieceSizesAt(5)).toEqual([1, 1, 0]);
-    expect(pieceSizesAt(7)).toEqual([1, 1, 1]);
+  it("flicks the windows off the screens one after the other", () => {
+    const afterFirstFlick = workRoutineAt(4.5);
+
+    expect(afterFirstFlick.reaching).toBe(1);
+    expect(afterFirstFlick.windows).toEqual([
+      { travelled: 1, size: 1 },
+      { travelled: 0, size: 0 },
+    ]);
+    expect(workRoutineAt(6).windows).toEqual([
+      { travelled: 1, size: 1 },
+      { travelled: 1, size: 1 },
+    ]);
   });
 
-  it("clears the desk and starts the next project", () => {
-    expect(pieceSizesAt(PROJECT_CYCLE_SECONDS)).toEqual([0, 0, 0]);
-    expect(pieceSizesAt(PROJECT_CYCLE_SECONDS + 3)).toEqual([1, 0, 0]);
+  it("then stretches the hologram with both hands", () => {
+    const shaping = workRoutineAt(7.3);
+
+    expect(shaping).toMatchObject({ reaching: 0, shaping: 1 });
+    expect(shaping.stretch).toBeCloseTo(1);
+  });
+
+  it("clears everything and starts again", () => {
+    expect(workRoutineAt(ROUTINE_SECONDS)).toEqual(workRoutineAt(0));
+    const lastMoment = workRoutineAt(ROUTINE_SECONDS - 0.001);
+    expect(lastMoment.shaping).toBeCloseTo(0);
+    expect(lastMoment.windows[0].size).toBeCloseTo(0);
   });
 });

@@ -2,23 +2,19 @@ const LOOK_AROUND_SECONDS = 1.4;
 const TURN_SECONDS = 0.8;
 const WAVE_SECONDS = 2.6;
 const ARM_RAISE_SECONDS = 0.4;
-const DESK_ARRIVAL_SECONDS = 1.5;
+const DESK_ARRIVAL_SECONDS = 2.2;
 // Jarvis turns once the desk is close enough to turn to.
-const TURN_AFTER_DESK_STARTS_SECONDS = 0.7;
-
-export const PROJECT_PIECE_COUNT = 3;
-const SECONDS_PER_PIECE = 2.2;
-const FINISHED_PROJECT_SECONDS = 3;
-const PIECE_POP_SECONDS = 0.5;
-const PROJECT_CLEAR_SECONDS = 0.4;
-export const PROJECT_CYCLE_SECONDS =
-  SECONDS_PER_PIECE * PROJECT_PIECE_COUNT + FINISHED_PROJECT_SECONDS;
+const TURN_AFTER_DESK_STARTS_SECONDS = 1.4;
 
 const SECONDS_PER_CODE_LINE = 0.55;
-const FULL_SCREEN_SECONDS = 1.5;
-const GLANCE_EVERY_SECONDS = 9;
-const GLANCE_STARTS_AT = 4.5;
-const GLANCE_SECONDS = 1.8;
+const FULL_SCREEN_SECONDS = 2.5;
+
+const TYPING_SECONDS = 3;
+const FLICK_SECONDS = 1.5;
+const HAND_TO_SCREEN_SECONDS = 0.4;
+const SHAPING_STARTS_AT = TYPING_SECONDS + FLICK_SECONDS * 2;
+const STRETCH_SECONDS = 2.6;
+export const ROUTINE_SECONDS = SHAPING_STARTS_AT + STRETCH_SECONDS * 3;
 
 /** How far each part of the performance has got, from 0 to 1. */
 export type Performance = {
@@ -88,15 +84,6 @@ export function popSize(deskArrival: number, startsAt: number): number {
   return 1 + (overshoot + 1) * remaining ** 3 + overshoot * remaining ** 2;
 }
 
-/** Now and then Jarvis looks up from work (0) over the shoulder at the visitor (1). */
-export function glanceAtVisitor(secondsTyping: number): number {
-  const sinceGlance = (secondsTyping % GLANCE_EVERY_SECONDS) - GLANCE_STARTS_AT;
-  return Math.min(
-    easeInOut(sinceGlance / 0.45),
-    easeInOut((GLANCE_SECONDS - sinceGlance) / 0.45),
-  );
-}
-
 /** How much (0 to 1) of a line of code is typed. A full screen stays a moment, then restarts. */
 export function typedShare(
   lineIndex: number,
@@ -109,19 +96,50 @@ export function typedShare(
   return Math.min(Math.max(share, 0), 1);
 }
 
-/**
- * Size (0 to 1) of one piece of the project on the desk. Pieces appear one by one while the
- * character types, stay together for a moment, then clear so the next project can start.
- */
-export function projectPieceSize(
-  pieceIndex: number,
-  secondsTyping: number,
-): number {
-  const cycleSeconds = secondsTyping % PROJECT_CYCLE_SECONDS;
-  const appearsAt = SECONDS_PER_PIECE * (pieceIndex + 1) - PIECE_POP_SECONDS;
-  const appearing = easeInOut((cycleSeconds - appearsAt) / PIECE_POP_SECONDS);
-  const clearing = easeInOut(
-    (PROJECT_CYCLE_SECONDS - cycleSeconds) / PROJECT_CLEAR_SECONDS,
+/** Where each part of the work is, from 0 to 1. */
+export type WorkRoutine = {
+  /** How far the right hand is raised to the screens. */
+  reaching: number;
+  /** How far the raised hand has swept from the screens to the side. */
+  sweep: number;
+  /** The windows flicked off the screens: how far along their way, and their size. */
+  windows: { travelled: number; size: number }[];
+  /** 1 while turned to the big hologram with it between the hands. */
+  shaping: number;
+  stretch: number;
+};
+
+/** Jarvis types, flicks windows off the screens, then shapes a hologram by hand, and repeats. */
+export function workRoutineAt(secondsTyping: number): WorkRoutine {
+  const seconds = secondsTyping % ROUTINE_SECONDS;
+  const secondFlickAt = TYPING_SECONDS + FLICK_SECONDS;
+  const secondsShaping = seconds - SHAPING_STARTS_AT;
+
+  const travelled = [TYPING_SECONDS, secondFlickAt].map((flickAt) =>
+    easeInOut(
+      (seconds - flickAt - HAND_TO_SCREEN_SECONDS) /
+        (FLICK_SECONDS - HAND_TO_SCREEN_SECONDS),
+    ),
   );
-  return Math.min(appearing, clearing);
+  const backToScreens = easeInOut(
+    (seconds - secondFlickAt) / HAND_TO_SCREEN_SECONDS,
+  );
+  const clearing = easeInOut((ROUTINE_SECONDS - seconds) / TURN_SECONDS);
+  const shaping = Math.min(easeInOut(secondsShaping / TURN_SECONDS), clearing);
+
+  return {
+    reaching: Math.min(
+      easeInOut((seconds - TYPING_SECONDS) / HAND_TO_SCREEN_SECONDS),
+      1 - easeInOut(secondsShaping / TURN_SECONDS),
+    ),
+    sweep: travelled[0] * (1 - backToScreens) + travelled[1],
+    windows: travelled.map((share) => ({
+      travelled: share,
+      size: Math.min(share * 3, 1, clearing),
+    })),
+    shaping,
+    stretch:
+      shaping *
+      (0.5 - 0.5 * Math.cos((secondsShaping / STRETCH_SECONDS) * Math.PI * 2)),
+  };
 }

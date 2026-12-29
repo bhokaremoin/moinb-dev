@@ -15,25 +15,30 @@ import {
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 import { createCharacter } from "./character";
+import { createLaboratory } from "./laboratory";
 import {
-  glanceAtVisitor,
   type GreetingKind,
   greetingSeconds,
   type Performance,
   performanceAt,
-  projectPieceSize,
+  workRoutineAt,
 } from "./performance-timeline";
-import { createWorkspace } from "./workspace";
+import { createWorkspace, HOLOGRAM_SPOT } from "./workspace";
 
 const MAX_PIXEL_RATIO = 2;
-// Turned away and to the side, so visitors see both Jarvis and the screens.
-const DESK_DIRECTION = 2.12;
+// Turned away and to the side, so visitors look over Jarvis's shoulder at the screens.
+const DESK_DIRECTION = 2.35;
 const GREETING_SPOT = new Vector3(0, 0, 0.3);
-const WORKING_SPOT = new Vector3(-0.5, 0, 0.3);
+const WORKING_SPOT = new Vector3(-0.55, 0, 0.3);
+const HOLOGRAM_DIRECTION = Math.atan2(
+  HOLOGRAM_SPOT.x - WORKING_SPOT.x,
+  HOLOGRAM_SPOT.z - WORKING_SPOT.z,
+);
 // Browsers pause animation frames in hidden tabs; without a cap the next frame would jump ahead.
-const MAX_FRAME_SECONDS = 0.1;
-// Late enough for every line of code to be on the screens.
-const STILL_SECONDS_TYPING = 4.5;
+// It is long enough for slow devices, which draw few frames, to keep the right pace.
+const MAX_FRAME_SECONDS = 0.25;
+// When all the code is typed and both holographic windows are out.
+const STILL_SECONDS_TYPING = 5.95;
 
 export type MiniatureScene = {
   play: () => void;
@@ -87,14 +92,20 @@ export function createMiniatureScene(
   scene.environmentIntensity = 0.4;
   environmentGenerator.dispose();
   const character = createCharacter();
+  const laboratory = createLaboratory();
   const workspace = createWorkspace();
   workspace.workstation.rotation.y = DESK_DIRECTION;
   workspace.workstation.position.copy(WORKING_SPOT);
-  scene.add(character.group, workspace.surroundings, workspace.workstation);
+  scene.add(
+    laboratory.group,
+    character.group,
+    workspace.surroundings,
+    workspace.workstation,
+  );
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 30);
-  camera.position.set(0, 3.1, 8);
-  camera.lookAt(0, 1.2, 0);
+  camera.position.set(0, 3.4, 8.6);
+  camera.lookAt(0, 1.17, 0);
 
   let frameRequest: number | undefined;
   let previousFrameMs: number | undefined;
@@ -111,7 +122,20 @@ export function createMiniatureScene(
     lookingAround,
     deskArrival,
   }: Performance) {
-    character.group.rotation.y = (1 - facingVisitor) * DESK_DIRECTION;
+    const routine = workRoutineAt(secondsTyping);
+    const workDirection = MathUtils.lerp(
+      DESK_DIRECTION,
+      HOLOGRAM_DIRECTION,
+      routine.shaping,
+    );
+    laboratory.update(secondsElapsed, deskArrival);
+    workspace.update({
+      seconds: secondsElapsed,
+      secondsTyping,
+      deskArrival,
+      routine,
+    });
+    character.group.rotation.y = (1 - facingVisitor) * workDirection;
     character.group.position.lerpVectors(
       GREETING_SPOT,
       WORKING_SPOT,
@@ -121,7 +145,7 @@ export function createMiniatureScene(
       waving,
       working: 1 - facingVisitor,
       lookingAround,
-      glancing: glanceAtVisitor(secondsTyping) * (1 - facingVisitor),
+      routine,
     });
     renderer.render(scene, camera);
   }
@@ -158,12 +182,6 @@ export function createMiniatureScene(
       isWaving = !isWaving;
       onGreetingChange(isWaving);
     }
-    workspace.update({
-      seconds: secondsElapsed,
-      secondsTyping,
-      deskArrival: performance.deskArrival,
-      pieceSize: (index) => projectPieceSize(index, secondsTyping),
-    });
     draw(performance);
     frameRequest = requestAnimationFrame(advanceFrame);
   }
@@ -177,12 +195,6 @@ export function createMiniatureScene(
   const resizeObserver = new ResizeObserver(resizeToCanvas);
   resizeObserver.observe(canvas);
   canvas.addEventListener("webglcontextlost", onContextLost);
-  workspace.update({
-    seconds: 0,
-    secondsTyping: 0,
-    deskArrival: 0,
-    pieceSize: () => 0,
-  });
   draw(performanceAt(0, greetingKind));
   resizeToCanvas();
 
@@ -195,12 +207,7 @@ export function createMiniatureScene(
       if (!isWaving) shouldGreetAgain = true;
     },
     drawStill: () => {
-      workspace.update({
-        seconds: 0,
-        secondsTyping: STILL_SECONDS_TYPING,
-        deskArrival: 1,
-        pieceSize: () => 1,
-      });
+      secondsTyping = STILL_SECONDS_TYPING;
       draw({ facingVisitor: 1, waving: 1, lookingAround: 0, deskArrival: 1 });
     },
     dispose: () => {

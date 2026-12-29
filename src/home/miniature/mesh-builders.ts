@@ -1,6 +1,7 @@
 import {
   CapsuleGeometry,
   CylinderGeometry,
+  type Group,
   Mesh,
   MeshStandardMaterial,
   Quaternion,
@@ -46,7 +47,7 @@ export function roundedBox(
   material: MeshStandardMaterial,
   position: Position,
 ): Mesh {
-  const geometry = new RoundedBoxGeometry(...size, 4, cornerRadius);
+  const geometry = new RoundedBoxGeometry(...size, 2, cornerRadius);
   return castingShadow(new Mesh(geometry, material), position);
 }
 
@@ -55,7 +56,7 @@ export function ball(
   material: MeshStandardMaterial,
   position: Position,
 ): Mesh {
-  const mesh = new Mesh(new SphereGeometry(1, 32, 24), material);
+  const mesh = new Mesh(new SphereGeometry(1, 24, 16), material);
   mesh.scale.set(...radii);
   return castingShadow(mesh, position);
 }
@@ -66,7 +67,7 @@ export function cylinder(
   material: MeshStandardMaterial,
   position: Position,
 ): Mesh {
-  const geometry = new CylinderGeometry(radius, radius, height, 48);
+  const geometry = new CylinderGeometry(radius, radius, height, 32);
   return castingShadow(new Mesh(geometry, material), position);
 }
 
@@ -77,9 +78,15 @@ export function limb(
   material: MeshStandardMaterial,
 ): Mesh {
   return castingShadow(
-    new Mesh(new CapsuleGeometry(radius, length, 8, 20), material),
+    new Mesh(new CapsuleGeometry(radius, length, 5, 16), material),
     [0, 0, 0],
   );
+}
+
+/** Hides a group that has shrunk to nothing, because a scale of 0 breaks its lighting. */
+export function showAtSize(group: Group, size: number): void {
+  group.visible = size > 0.01;
+  group.scale.setScalar(Math.max(size, 0.01));
 }
 
 export function stretchBetween(mesh: Mesh, from: Vector3, to: Vector3): void {

@@ -1,5 +1,6 @@
 import { Group, type MeshStandardMaterial, Vector3 } from "three";
 
+import { mergeMeshes } from "./merge-meshes";
 import {
   ball,
   cylinder,
@@ -19,7 +20,7 @@ export type Arm = {
 };
 
 type ArmMaterials = Record<
-  "armour" | "joints" | "hand" | "palmLight",
+  "armour" | "joints" | "hand" | "accent" | "trim" | "palmLight",
   MeshStandardMaterial
 >;
 
@@ -42,7 +43,7 @@ function createHand(
   thumb.position.set(-0.105, 0.05, 0.01);
   thumb.rotation.z = 0.8;
   hand.add(thumb);
-  return hand;
+  return mergeMeshes(hand);
 }
 
 export function createArm(
@@ -55,6 +56,30 @@ export function createArm(
   const forearm = limb(FOREARM_LENGTH - 0.12, 0.105, materials.armour);
   const elbowJoint = ball([0.1, 0.1, 0.1], materials.hand, [0, 0, 0]);
   const hand = createHand(materials.hand, materials.palmLight);
+  upperArm.add(
+    cylinder(0.105, 0.13, materials.armour, [0, 0.01, 0]),
+    cylinder(0.109, 0.018, materials.trim, [0, -0.055, 0]),
+  );
+  forearm.add(
+    cylinder(0.128, 0.035, materials.hand, [0, 0.13, 0]),
+    cylinder(0.118, 0.02, materials.trim, [0, -0.13, 0]),
+  );
+  // One gauntlet plate on each face, since the forearm rolls as it moves.
+  for (const face of [-1, 1]) {
+    forearm.add(
+      roundedBox([0.13, 0.2, 0.04], 0.016, materials.accent, [
+        0,
+        0.01,
+        face * 0.1,
+      ]),
+      roundedBox([0.024, 0.13, 0.014], 0.006, materials.palmLight, [
+        0,
+        0.01,
+        face * 0.124,
+      ]),
+    );
+  }
+  elbowJoint.add(cylinder(0.55, 2.1, materials.joints, [0, 0, 0]));
   group.add(upperArm, forearm, elbowJoint, hand);
 
   function reachFor(target: Vector3) {
