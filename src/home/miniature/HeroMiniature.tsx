@@ -9,7 +9,7 @@ type Status = "loading" | "animated" | "still" | "unavailable";
 const VISIBLE_SHARE_TO_START = 0.35;
 
 /**
- * A 3D miniature of Jarvis, Moin's AI agent, that waves hello, then goes back to building.
+ * A 3D miniature of Jarvis, Moin's AI agent, that waves hello, then works at a desk.
  * three.js is imported only once the miniature is on screen, so it never delays the hero text.
  */
 export function HeroMiniature({ greeting }: { greeting: string }) {
@@ -50,7 +50,6 @@ export function HeroMiniature({ greeting }: { greeting: string }) {
           setStatus("still");
           return;
         }
-        scene.greet();
         if (isOnScreen) scene.play();
         setStatus("animated");
       } catch (error) {
@@ -102,7 +101,7 @@ export function HeroMiniature({ greeting }: { greeting: string }) {
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label="A 3D miniature of Jarvis, Moin's AI agent, building a project on a laptop"
+        aria-label="A 3D miniature of Jarvis, Moin's AI agent, working at a standing desk with three monitors"
         className={`size-full transition-opacity duration-500 ${
           status === "loading" ? "opacity-0" : "opacity-100"
         }`}
@@ -111,7 +110,7 @@ export function HeroMiniature({ greeting }: { greeting: string }) {
         <button
           type="button"
           aria-label="Wave hello again"
-          onClick={() => sceneRef.current?.greet()}
+          onClick={() => sceneRef.current?.greetAgain()}
           className="absolute inset-0 cursor-pointer rounded-2xl"
         />
       )}

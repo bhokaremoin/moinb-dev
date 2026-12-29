@@ -10,7 +10,7 @@ vi.mock("./miniature-scene", () => ({ createMiniatureScene: vi.fn() }));
 const scene = {
   play: vi.fn(),
   pause: vi.fn(),
-  greet: vi.fn(),
+  greetAgain: vi.fn(),
   drawStill: vi.fn(),
   dispose: vi.fn(),
 };
@@ -61,7 +61,6 @@ describe("HeroMiniature", () => {
 
     await scrollTo(true);
     expect(createMiniatureScene).toHaveBeenCalledOnce();
-    expect(scene.greet).toHaveBeenCalledOnce();
     expect(scene.play).toHaveBeenCalledOnce();
   });
 
@@ -81,7 +80,7 @@ describe("HeroMiniature", () => {
 
     await userEvent.click(waveButton()!);
 
-    expect(scene.greet).toHaveBeenCalledTimes(2);
+    expect(scene.greetAgain).toHaveBeenCalledOnce();
   });
 
   it("shows a still picture to visitors who prefer reduced motion", async () => {

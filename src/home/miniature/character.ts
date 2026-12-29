@@ -1,6 +1,5 @@
 import {
   Group,
-  MathUtils,
   Mesh,
   type MeshStandardMaterial,
   TorusGeometry,
@@ -21,6 +20,7 @@ import {
 
 const BLINK_EVERY_SECONDS = 4.3;
 const BLINK_SECONDS = 0.13;
+const SHOULDER_GLANCE = 1.25;
 const HEAD_HEIGHT = 0.47;
 
 const COLORS = {
@@ -31,16 +31,27 @@ const COLORS = {
   glow: "#4cc4ff",
 };
 
-const TYPING_HAND = {
-  left: new Vector3(0.17, 1.0, 0.64),
-  right: new Vector3(-0.17, 1.0, 0.64),
+// The upper body is modelled around its own origin and stands this far off the ground.
+const LEG_LIFT = 0.27;
+const HANDS = {
+  typing: new Vector3(0.17, 1.0, 0.62),
+  resting: new Vector3(0.56, 0.74, 0.12),
+  waving: new Vector3(0.88, 1.68, 0.2),
 };
-const WAVING_HAND = new Vector3(0.88, 1.68, 0.3);
+
+export type CharacterPose = {
+  waving: number;
+  /** 1 while working at the desk, 0 with the arms at rest. */
+  working: number;
+  /** Where the head is turned while looking around, from -1 to 1. */
+  lookingAround: number;
+  /** 1 while looking over the shoulder at the visitor. */
+  glancing: number;
+};
 
 export type Character = {
   group: Group;
-  /** `greeting` blends from typing (0) to waving at the visitor (1). */
-  pose: (seconds: number, greeting: number) => void;
+  pose: (seconds: number, pose: CharacterPose) => void;
 };
 
 type ArmourMaterials = Record<
@@ -95,6 +106,7 @@ function createHelmet({ armour, joints, plate, accent }: ArmourMaterials) {
   group.add(
     roundedBox([0.8, 0.8, 0.76], 0.3, armour, [0, 0.02, 0]),
     roundedBox([0.4, 0.2, 0.34], 0.09, armour, [0, -0.33, 0.17]),
+    roundedBox([0.1, 0.4, 0.05], 0.024, accent, [0, 0.06, -0.362]),
     faceplate,
     foreheadStripe,
     mouth,
@@ -153,7 +165,7 @@ function createChestLight(plate: MeshStandardMaterial) {
   return { group, light };
 }
 
-function createSeatedBody({ armour, joints, plate, accent }: ArmourMaterials) {
+function createTorso({ armour, joints, plate, accent }: ArmourMaterials) {
   const group = new Group();
   const chestPlate = armourPanel(
     [
@@ -172,23 +184,37 @@ function createSeatedBody({ armour, joints, plate, accent }: ArmourMaterials) {
     roundedBox([0.46, 0.34, 0.36], 0.12, joints, [0, 0.82, 0]),
     roundedBox([0.54, 0.16, 0.42], 0.07, armour, [0, 0.68, 0.02]),
     chestPlate,
+    roundedBox([0.44, 0.34, 0.06], 0.028, accent, [0, 1.16, -0.235]),
+    roundedBox(
+      [0.05, 0.22, 0.03],
+      0.014,
+      glowing(COLORS.glow, 1),
+      [0, 1.16, -0.26],
+    ),
   );
 
   for (const side of [-1, 1]) {
-    const hip = new Vector3(side * 0.17, 0.7, 0.05);
-    const knee = new Vector3(side * 0.2, 0.7, 0.5);
-    const ankle = new Vector3(side * 0.2, 0.2, 0.52);
-    const thigh = limb(0.4, 0.13, joints);
-    const shin = limb(0.36, 0.12, armour);
+    group.add(ball([0.17, 0.14, 0.18], plate, [side * 0.42, 1.31, 0]));
+  }
+  return group;
+}
+
+function createLegs({ armour, joints, plate, accent }: ArmourMaterials) {
+  const group = new Group();
+  for (const side of [-1, 1]) {
+    const hip = new Vector3(side * 0.17, 0.9, 0);
+    const knee = new Vector3(side * 0.2, 0.52, 0.03);
+    const ankle = new Vector3(side * 0.21, 0.16, 0);
+    const thigh = limb(0.3, 0.13, joints);
+    const shin = limb(0.28, 0.125, armour);
     stretchBetween(thigh, hip, knee);
     stretchBetween(shin, knee, ankle);
     group.add(
       thigh,
       shin,
-      ball([0.17, 0.14, 0.18], plate, [side * 0.42, 1.31, 0]),
-      ball([0.14, 0.14, 0.14], plate, [side * 0.2, 0.7, 0.53]),
-      roundedBox([0.21, 0.16, 0.36], 0.06, armour, [side * 0.2, 0.08, 0.58]),
-      roundedBox([0.16, 0.05, 0.14], 0.02, accent, [side * 0.2, 0.16, 0.64]),
+      ball([0.12, 0.12, 0.1], plate, [side * 0.2, 0.52, 0.09]),
+      roundedBox([0.23, 0.16, 0.38], 0.06, armour, [side * 0.21, 0.08, 0.07]),
+      roundedBox([0.17, 0.05, 0.14], 0.02, accent, [side * 0.21, 0.16, 0.14]),
     );
   }
   return group;
@@ -224,48 +250,55 @@ export function createCharacter(): Character {
     new Vector3(-1, -0.8, -0.3),
     armMaterials,
   );
-  group.add(
-    createSeatedBody(materials),
+  const upperBody = new Group();
+  upperBody.position.y = LEG_LIFT;
+  upperBody.add(
+    createTorso(materials),
     chestLight.group,
     neck,
     leftArm.group,
     rightArm.group,
   );
+  group.add(createLegs(materials), upperBody);
 
-  function pose(seconds: number, greeting: number) {
-    const typing = 1 - greeting;
-    const hover = Math.sin(seconds * 1.8) * 0.008;
-    const glance = Math.sin(seconds * 0.7) * 0.08;
+  function handAt(side: number, working: number, liftedKey: number): Vector3 {
+    const hand = HANDS.resting.clone().lerp(HANDS.typing, working);
+    hand.y += liftedKey * working;
+    hand.x *= side;
+    return hand;
+  }
 
-    neck.position.y = 1.44 + hover;
+  function pose(
+    seconds: number,
+    { waving, working, lookingAround, glancing }: CharacterPose,
+  ) {
+    const readingScreens =
+      Math.sin(seconds * 0.6) * 0.22 * working * (1 - glancing);
+    const typingNod = (0.08 + Math.sin(seconds * 2.4) * 0.02) * working;
+
+    neck.position.y = 1.44 + Math.sin(seconds * 1.8) * 0.008;
     neck.rotation.set(
-      MathUtils.lerp(0.2 + Math.sin(seconds * 2.4) * 0.02, -0.02, greeting),
-      MathUtils.lerp(glance, 0.42, greeting),
-      Math.sin(seconds * 3) * 0.05 * greeting,
+      typingNod,
+      readingScreens + lookingAround * 0.6 - glancing * SHOULDER_GLANCE,
+      Math.sin(seconds * 3) * 0.06 * waving,
     );
 
     const isBlinking =
       seconds % BLINK_EVERY_SECONDS > BLINK_EVERY_SECONDS - BLINK_SECONDS;
     for (const eye of helmet.eyes) {
-      eye.scale.y = isBlinking ? 0.15 : 1 + greeting * 0.2;
+      eye.scale.y = isBlinking ? 0.15 : 1 + waving * 0.2;
     }
     chestLight.light.emissiveIntensity = 1.05 + Math.sin(seconds * 2.6) * 0.3;
 
     const keyPress = (offset: number) =>
-      Math.max(Math.sin(seconds * 15 + offset), 0) * 0.045 * typing;
+      Math.max(Math.sin(seconds * 15 + offset), 0) * 0.045;
     const waveSwing = Math.sin(seconds * 9) * 0.1;
-    const wavingHand = WAVING_HAND.clone().add(
-      new Vector3(waveSwing, -Math.abs(waveSwing) * 0.3, 0),
-    );
-    const leftHand = TYPING_HAND.left.clone();
-    leftHand.x += Math.sin(seconds * 4) * 0.03;
-    leftHand.y += keyPress(0);
-    const rightHand = TYPING_HAND.right.clone();
-    rightHand.x += Math.sin(seconds * 3.3) * 0.03 * typing;
-    rightHand.y += keyPress(Math.PI);
+    const wavingHand = HANDS.waving
+      .clone()
+      .add(new Vector3(waveSwing, -Math.abs(waveSwing) * 0.3, 0));
 
-    leftArm.reachFor(leftHand.lerp(wavingHand, greeting));
-    rightArm.reachFor(rightHand);
+    leftArm.reachFor(handAt(1, working, keyPress(0)).lerp(wavingHand, waving));
+    rightArm.reachFor(handAt(-1, working, keyPress(Math.PI)));
   }
 
   return { group, pose };

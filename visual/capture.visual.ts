@@ -26,8 +26,8 @@ async function waitForMiniature(page: Page) {
   await expect(
     page.getByRole("button", { name: "Wave hello again" }),
   ).toBeVisible({ timeout: 20_000 });
-  // Let it fade in and raise its hand.
-  await page.waitForTimeout(1500);
+  // Let the intro finish, so the desk and monitors are in the picture.
+  await page.waitForTimeout(8000);
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 

@@ -1,17 +1,28 @@
 import { Group } from "three";
 
-import { createHologram, type Hologram } from "./hologram";
-import { ball, cylinder, limb, matte, roundedBox } from "./mesh-builders";
+import { createHologram } from "./hologram";
+import {
+  ball,
+  cylinder,
+  glowing,
+  limb,
+  matte,
+  metal,
+  roundedBox,
+} from "./mesh-builders";
+import { createMonitor, type Monitor } from "./monitor";
+import { popSize } from "./performance-timeline";
 
-const DESK_TOP = 0.92;
+const DESK_TOP = 1.12;
+// The desk reaches further to Jarvis's right, so Jarvis doesn't hide the screens.
+const DESK_CENTRE_X = -0.3;
+const ARRIVES_FROM_BEHIND = 2.2;
 
 const COLORS = {
   plinth: "#7f95f7",
   wood: "#d9a877",
-  metal: "#c9cfdd",
-  metalDark: "#5a6275",
-  screen: "#9fb2ff",
-  chair: "#39415a",
+  frame: "#39415a",
+  keyboard: "#c9cfdd",
   pot: "#f2f3f7",
   leaf: "#2fa86a",
   helmet: "#1b1e26",
@@ -20,60 +31,83 @@ const COLORS = {
 };
 
 export type Workspace = {
-  group: Group;
-  updateHologram: Hologram["update"];
+  /** Everything that stays put: the ground, what stands on it and the hologram. */
+  surroundings: Group;
+  /** Modelled for someone at its origin looking along +z, so it can be turned with them. */
+  workstation: Group;
+  update: (work: {
+    seconds: number;
+    secondsTyping: number;
+    deskArrival: number;
+    pieceSize: (pieceIndex: number) => number;
+  }) => void;
 };
 
-function createDesk(): Group {
+function createStandingDesk(): Group {
   const group = new Group();
-  const wood = matte(COLORS.wood, 0.6);
-  const legs = matte(COLORS.metalDark);
-  group.add(roundedBox([2.2, 0.09, 0.95], 0.04, wood, [0, 0.875, 0.9]));
-  for (const x of [-0.98, 0.98]) {
-    for (const z of [0.52, 1.28]) {
-      group.add(cylinder(0.035, 0.84, legs, [x, 0.42, z]));
-    }
+  const frame = metal(COLORS.frame);
+  group.add(
+    roundedBox([2.1, 0.08, 0.76], 0.035, matte(COLORS.wood, 0.6), [
+      DESK_CENTRE_X,
+      DESK_TOP - 0.04,
+      0.88,
+    ]),
+  );
+  for (const side of [-1, 1]) {
+    const x = DESK_CENTRE_X + side * 0.78;
+    group.add(
+      roundedBox([0.13, 0.55, 0.13], 0.02, frame, [x, 0.3, 0.9]),
+      roundedBox([0.09, 0.6, 0.09], 0.02, matte("#8d96ab", 0.4), [
+        x,
+        0.78,
+        0.9,
+      ]),
+      roundedBox([0.14, 0.06, 0.66], 0.025, frame, [x, 0.03, 0.9]),
+    );
   }
   return group;
 }
 
-function createLaptop(): Group {
+function createKeyboard(): Group {
   const group = new Group();
-  const shell = matte(COLORS.metal, 0.4);
-  const glow = matte(COLORS.screen);
-  glow.emissive.set(COLORS.screen);
-  glow.emissiveIntensity = 0.9;
-
-  const lid = new Group();
-  lid.position.set(0, 0.03, 0.2);
-  lid.rotation.x = 0.3;
-  lid.add(
-    roundedBox([0.7, 0.46, 0.03], 0.015, shell, [0, 0.23, 0]),
-    roundedBox([0.63, 0.39, 0.006], 0.003, glow, [0, 0.235, -0.016]),
-    ball([0.045, 0.045, 0.008], glow, [0, 0.24, 0.016]),
+  group.position.set(0, DESK_TOP, 0.66);
+  group.add(
+    roundedBox(
+      [0.56, 0.03, 0.2],
+      0.012,
+      matte(COLORS.keyboard, 0.5),
+      [0, 0.016, 0],
+    ),
+    roundedBox(
+      [0.5, 0.012, 0.15],
+      0.005,
+      glowing("#4cc4ff", 0.7),
+      [0, 0.03, 0],
+    ),
   );
-  group.position.set(0, DESK_TOP, 0.84);
-  group.add(roundedBox([0.7, 0.035, 0.44], 0.015, shell, [0, 0.018, 0]), lid);
   return group;
 }
 
-function createChair(): Group {
-  const group = new Group();
-  const cushion = matte(COLORS.chair);
-  const metal = matte(COLORS.metalDark);
-  group.add(
-    roundedBox([0.76, 0.13, 0.7], 0.06, cushion, [0, 0.52, -0.02]),
-    roundedBox([0.7, 0.72, 0.12], 0.06, cushion, [0, 1.0, -0.42]),
-    cylinder(0.05, 0.42, metal, [0, 0.26, -0.02]),
-    cylinder(0.32, 0.05, metal, [0, 0.03, -0.02]),
-  );
-  return group;
+function createMonitors(): Monitor[] {
+  const placements: { x: number; z: number; turn: number }[] = [
+    { x: DESK_CENTRE_X, z: 1.1, turn: 0 },
+    { x: DESK_CENTRE_X - 0.72, z: 0.96, turn: 0.42 },
+    { x: DESK_CENTRE_X + 0.72, z: 0.96, turn: -0.42 },
+  ];
+  const contents = ["code", "chart", "code"] as const;
+  return placements.map(({ x, z, turn }, index) => {
+    const monitor = createMonitor(contents[index]);
+    monitor.group.position.set(x, DESK_TOP, z);
+    monitor.group.rotation.y = turn;
+    return monitor;
+  });
 }
 
 function createPlant(): Group {
   const group = new Group();
   const leaf = matte(COLORS.leaf);
-  group.position.set(1.12, 0, -0.3);
+  group.position.set(1.12, 0, 0.92);
+  group.scale.setScalar(0.85);
   group.add(cylinder(0.17, 0.28, matte(COLORS.pot), [0, 0.14, 0]));
   for (let index = 0; index < 6; index++) {
     const angle = (index / 6) * Math.PI * 2;
@@ -88,7 +122,7 @@ function createPlant(): Group {
 function createMug(): Group {
   const group = new Group();
   const ceramic = matte("#f7f8fa", 0.4);
-  group.position.set(0.92, DESK_TOP, 0.58);
+  group.position.set(-0.5, DESK_TOP, 0.6);
   group.add(
     cylinder(0.085, 0.17, ceramic, [0, 0.085, 0]),
     cylinder(0.07, 0.01, matte("#4a2c1c", 0.3), [0, 0.168, 0]),
@@ -101,8 +135,8 @@ function createHelmet(): Group {
   const shell = matte(COLORS.helmet, 0.35);
   const visor = matte(COLORS.helmetVisor, 0.15);
   const stripe = matte(COLORS.helmetStripe);
-  group.position.set(-0.78, DESK_TOP + 0.2, 0.98);
-  group.rotation.y = 0.2;
+  group.position.set(0.3, 0.19, 1.22);
+  group.rotation.y = -0.35;
   group.add(
     ball([0.2, 0.22, 0.24], shell, [0, 0, 0]),
     ball([0.186, 0.125, 0.212], visor, [0, 0.03, 0.04]),
@@ -113,20 +147,47 @@ function createHelmet(): Group {
 }
 
 export function createWorkspace(): Workspace {
-  const group = new Group();
+  const surroundings = new Group();
+  const workstation = new Group();
+  const deskAndObjects = new Group();
+  const monitors = createMonitors();
+  const floorObjects = new Group();
   const hologram = createHologram();
-  hologram.group.position.set(0.84, DESK_TOP, 1.06);
 
-  group.add(
-    cylinder(1.62, 0.12, matte(COLORS.plinth), [0, -0.06, 0.35]),
-    createDesk(),
-    createLaptop(),
-    createChair(),
-    createPlant(),
-    createMug(),
-    createHelmet(),
+  floorObjects.add(createPlant(), createHelmet());
+  hologram.group.position.set(-1.12, 0, 0.8);
+  surroundings.add(
+    cylinder(1.62, 0.12, matte(COLORS.plinth), [0, -0.06, 0.1]),
+    floorObjects,
     hologram.group,
   );
+  deskAndObjects.add(
+    createStandingDesk(),
+    createKeyboard(),
+    createMug(),
+    ...monitors.map((monitor) => monitor.group),
+  );
+  workstation.add(deskAndObjects);
 
-  return { group, updateHologram: hologram.update };
+  function showAtSize(group: Group, size: number) {
+    group.visible = size > 0.01;
+    group.scale.setScalar(Math.max(size, 0.01));
+  }
+
+  return {
+    surroundings,
+    workstation,
+    update: ({ seconds, secondsTyping, deskArrival, pieceSize }) => {
+      const deskSize = popSize(deskArrival, 0);
+      showAtSize(deskAndObjects, deskSize);
+      deskAndObjects.position.z = (1 - deskSize) * ARRIVES_FROM_BEHIND;
+      monitors.forEach((monitor, index) => {
+        showAtSize(monitor.group, popSize(deskArrival, 0.3 + index * 0.12));
+        monitor.update(secondsTyping);
+      });
+      showAtSize(floorObjects, popSize(deskArrival, 0.4));
+      showAtSize(hologram.group, popSize(deskArrival, 0.55));
+      hologram.update(seconds, pieceSize);
+    },
+  };
 }
