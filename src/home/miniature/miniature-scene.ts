@@ -52,7 +52,7 @@ function addLights(scene: Scene) {
   });
   const rim = new DirectionalLight("#8fa3ff", 1.6);
   rim.position.set(-4, 3, -4);
-  scene.add(new HemisphereLight("#ffffff", "#aab4e8", 1.7), key, rim);
+  scene.add(new HemisphereLight("#ffffff", "#e6d8d8", 1.8), key, rim);
 }
 
 /** Throws when the browser cannot create a WebGL context. */
@@ -69,7 +69,7 @@ export function createMiniatureScene(
   addLights(scene);
   const character = createCharacter();
   const workspace = createWorkspace();
-  const screenLight = new PointLight("#9fb2ff", 0.8, 2);
+  const screenLight = new PointLight("#9fb2ff", 0.35, 2);
   screenLight.position.set(0, 1.3, 0.75);
   const diorama = new Group();
   diorama.rotation.y = -0.5;
@@ -78,7 +78,7 @@ export function createMiniatureScene(
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 30);
   camera.position.set(0, 3.1, 8);
-  camera.lookAt(-0.1, 1.05, 0);
+  camera.lookAt(-0.1, 1.1, 0);
 
   let frameRequest: number | undefined;
   let previousFrameMs: number | undefined;

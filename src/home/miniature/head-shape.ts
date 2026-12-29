@@ -1,4 +1,7 @@
 import {
+  type Color,
+  CubicInterpolant,
+  Float32BufferAttribute,
   MathUtils,
   Mesh,
   type MeshStandardMaterial,
@@ -11,50 +14,103 @@ const HALF_WIDTH = 0.39;
 const HALF_HEIGHT = 0.54;
 const HALF_DEPTH = 0.45;
 
-/** Where a ray from the middle of the head leaves the skin. `direction` has length 1. */
-export function skinPoint(direction: Vector3): Vector3 {
-  const { x, y, z } = direction;
-  const jaw = MathUtils.smoothstep(-y, 0.15, 0.85);
-  // The jaw is squarer than an oval and sits forward; behind it the skull tucks in to the neck.
+/** A line around the head, from the middle of the face (yaw 0) to the back (yaw PI). */
+export type Edge = [yaw: number, pitch: number][];
+
+export function smoothEdge(edge: Edge): (yaw: number) => number {
+  const curve = new CubicInterpolant(
+    Float32Array.from(edge, ([yaw]) => yaw),
+    Float32Array.from(edge, ([, pitch]) => pitch),
+    1,
+  );
+  return (yaw) => curve.evaluate(Math.abs(yaw))[0];
+}
+
+// Flat across the chin, then a straight run up to the corner of the jaw below the ear.
+const jawlinePitchAt = smoothEdge([
+  [0, -1.16],
+  [0.4, -1.14],
+  [0.75, -1.06],
+  [1.1, -0.88],
+  [1.45, -0.6],
+  [1.9, -0.46],
+  [Math.PI, -0.45],
+]);
+const JAW_EDGE_SOFTNESS = 0.07;
+const TOP_OF_NECK = new Vector3(0, -0.34, -0.04);
+
+function ovalPoint(yaw: number, pitch: number): Vector3 {
+  const x = Math.sin(yaw) * Math.cos(pitch);
+  const y = Math.sin(pitch);
+  const z = Math.cos(yaw) * Math.cos(pitch);
+  const jaw = MathUtils.smoothstep(-y, 0.15, 0.7);
   const crown = MathUtils.smoothstep(y, 0.25, 0.9);
-  const width = HALF_WIDTH * (1 + jaw * 0.03 + crown * 0.22);
+  // The jaw reaches down to a long chin and sits forward; behind it the skull tucks in to the neck.
+  const width = HALF_WIDTH * (1 + crown * 0.15 + jaw * 0.01);
   const depth = HALF_DEPTH * (z < 0 ? 1 - jaw * 0.3 : 0.96);
   return new Vector3(
     x * width,
-    y * HALF_HEIGHT * (1 - crown * 0.06),
+    y * HALF_HEIGHT * (1 - crown * 0.06 + jaw * 0.13),
     z * depth + jaw * 0.07,
   );
 }
 
+/** The skin in a direction from the middle of the head. Below the jawline it turns under. */
 export function facePoint(yaw: number, pitch: number): Vector3 {
-  return skinPoint(
-    new Vector3(
-      Math.sin(yaw) * Math.cos(pitch),
-      Math.sin(pitch),
-      Math.cos(yaw) * Math.cos(pitch),
-    ),
+  const jawlinePitch = jawlinePitchAt(yaw);
+  const belowJawline = jawlinePitch - pitch;
+  const oval = ovalPoint(yaw, pitch);
+  if (belowJawline < -JAW_EDGE_SOFTNESS) return oval;
+
+  const underJaw = ovalPoint(yaw, jawlinePitch).lerp(
+    TOP_OF_NECK,
+    Math.max(belowJawline, 0) / (Math.PI / 2 + jawlinePitch),
   );
+  return oval.lerp(
+    underJaw,
+    MathUtils.smoothstep(belowJawline, -JAW_EDGE_SOFTNESS, JAW_EDGE_SOFTNESS),
+  );
+}
+
+/** Bends the rows of the mesh so that one of them runs along the jawline, giving it a clean edge. */
+function alignToJawline(yaw: number, pitch: number): number {
+  const jawlineRow = -1;
+  const jawlinePitch = jawlinePitchAt(yaw);
+  if (pitch >= 0) return pitch;
+  if (pitch >= jawlineRow) return pitch * (jawlinePitch / jawlineRow);
+  const towardsNeck = (jawlineRow - pitch) / (Math.PI / 2 + jawlineRow);
+  return MathUtils.lerp(jawlinePitch, -Math.PI / 2, towardsNeck);
 }
 
 /**
  * A closed surface that follows the head. `thicknessAt` returns how far it stands off the skin,
- * as a share of the head's size; below zero it is hidden under the skin.
+ * as a share of the head's size; below zero it is hidden under the skin. `colorAt` paints each
+ * point, for a material with `vertexColors`.
  */
 export function createHeadLayer(
   material: MeshStandardMaterial,
   thicknessAt: (yaw: number, pitch: number, direction: Vector3) => number,
+  colorAt?: (yaw: number, pitch: number) => Color,
 ): Mesh {
   const geometry = new SphereGeometry(1, 216, 144);
   const positions = geometry.attributes.position;
   const direction = new Vector3();
+  const colors: number[] = [];
   for (let index = 0; index < positions.count; index++) {
     direction.fromBufferAttribute(positions, index).normalize();
     const yaw = Math.atan2(direction.x, direction.z);
-    const pitch = Math.asin(MathUtils.clamp(direction.y, -1, 1));
-    const point = skinPoint(direction).multiplyScalar(
+    const pitch = alignToJawline(
+      yaw,
+      Math.asin(MathUtils.clamp(direction.y, -1, 1)),
+    );
+    const point = facePoint(yaw, pitch).multiplyScalar(
       1 + thicknessAt(yaw, pitch, direction),
     );
     positions.setXYZ(index, point.x, point.y, point.z);
+    if (colorAt) colors.push(...colorAt(yaw, pitch).toArray());
+  }
+  if (colorAt) {
+    geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
   }
   geometry.computeVertexNormals();
   const mesh = new Mesh(geometry, material);
@@ -87,6 +143,9 @@ function noseHeight(yaw: number, pitch: number): number {
   return (bridge + nostrils) * underside;
 }
 
-export function createSkull(skin: MeshStandardMaterial): Mesh {
-  return createHeadLayer(skin, (yaw, pitch) => noseHeight(yaw, pitch));
+export function createFace(
+  material: MeshStandardMaterial,
+  colorAt: (yaw: number, pitch: number) => Color,
+): Mesh {
+  return createHeadLayer(material, noseHeight, colorAt);
 }

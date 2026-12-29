@@ -1,15 +1,8 @@
-import {
-  CircleGeometry,
-  Group,
-  MathUtils,
-  Mesh,
-  TorusGeometry,
-  Vector3,
-} from "three";
+import { Color, Group, MathUtils, Mesh, TorusGeometry, Vector3 } from "three";
 
 import { createArm } from "./arm";
-import { createBeard, createHair } from "./head-covering";
-import { createSkull, facePoint } from "./head-shape";
+import { beardDensity, createHair } from "./head-covering";
+import { createFace, facePoint } from "./head-shape";
 import {
   ball,
   cylinder,
@@ -21,14 +14,14 @@ import {
 
 const BLINK_EVERY_SECONDS = 3.7;
 const BLINK_SECONDS = 0.14;
-const SMILE_RADIUS = 0.085;
+const EYE_SCALE = 1.12;
 
 const COLORS = {
-  skin: "#c08a66",
-  lips: "#9d6050",
-  teeth: "#fbf7f0",
+  skin: "#d69e80",
+  lips: "#b57767",
+  lipLine: "#7d4a40",
   hair: "#17130f",
-  beard: "#372920",
+  beard: "#3d2c23",
   eyes: "#2b1a12",
   eyeWhites: "#f4efe8",
   hoodie: "#2b303c",
@@ -62,6 +55,7 @@ function createEye(side: number): Group {
   lash.scale.y = 0.66;
   eye.position.copy(facePoint(side * 0.45, -0.04));
   eye.rotation.y = side * 0.42;
+  eye.scale.setScalar(EYE_SCALE);
   eye.add(
     ball([0.058, 0.036, 0.02], matte(COLORS.eyeWhites, 0.4), [0, 0, 0]),
     ball([0.034, 0.035, 0.014], matte(COLORS.eyes, 0.2), [
@@ -75,47 +69,49 @@ function createEye(side: number): Group {
   return eye;
 }
 
-function createSmile(): Group {
-  const smile = new Group();
-  const teeth = new Mesh(
-    new CircleGeometry(SMILE_RADIUS, 32, Math.PI, Math.PI),
-    matte(COLORS.teeth, 0.4),
+/** A closed, slightly upturned mouth. */
+function createMouth(): Group {
+  const mouth = new Group();
+  const lips = matte(COLORS.lips, 0.6);
+  const lipLine = new Mesh(
+    new TorusGeometry(0.15, 0.0055, 8, 32, Math.PI * 0.42),
+    matte(COLORS.lipLine),
   );
-  const lowerLip = new Mesh(
-    new TorusGeometry(SMILE_RADIUS, 0.015, 10, 28, Math.PI),
-    matte(COLORS.lips),
+  lipLine.position.set(0, 0.148, 0.019);
+  lipLine.rotation.z = Math.PI * 1.29;
+  mouth.add(
+    ball([0.08, 0.018, 0.016], lips, [0, 0.011, 0]),
+    ball([0.07, 0.024, 0.021], lips, [0, -0.014, 0]),
+    lipLine,
   );
-  lowerLip.rotation.z = Math.PI;
-  const upperLip = ball(
-    [SMILE_RADIUS, 0.026, 0.014],
-    matte(COLORS.lips),
-    [0, 0.006, 0],
-  );
-  smile.add(teeth, lowerLip, upperLip);
-  smile.scale.y = 0.5;
-  smile.position.copy(facePoint(0, -0.565));
-  smile.position.z += 0.016;
-  smile.rotation.x = 0.3;
-  return smile;
+  mouth.position.copy(facePoint(0, -0.59));
+  mouth.position.z += 0.004;
+  mouth.rotation.x = 0.25;
+  return mouth;
 }
 
 function createHead() {
   const group = new Group();
   const skin = matte(COLORS.skin, 0.65);
   const hair = matte(COLORS.hair, 0.6);
+  const faceMaterial = matte("#ffffff", 0.7);
+  faceMaterial.vertexColors = true;
+  const skinColor = new Color(COLORS.skin);
+  const beardColor = new Color(COLORS.beard);
   const eyes = [createEye(-1), createEye(1)];
 
   group.add(
-    createSkull(skin),
+    createFace(faceMaterial, (yaw, pitch) =>
+      skinColor.clone().lerp(beardColor, beardDensity(yaw, pitch)),
+    ),
     createHair(hair),
-    createBeard(matte(COLORS.beard, 0.85)),
-    createSmile(),
+    createMouth(),
     ...eyes,
   );
 
   for (const side of [-1, 1]) {
     const brow = ball([0.096, 0.028, 0.022], hair, [0, 0, 0]);
-    brow.position.copy(facePoint(side * 0.45, 0.135));
+    brow.position.copy(facePoint(side * 0.45, 0.115));
     brow.rotation.set(0, side * 0.45, side * -0.09);
     const ear = ball([0.045, 0.1, 0.07], skin, [side * 0.4, -0.08, -0.02]);
     ear.rotation.z = side * -0.12;
@@ -183,8 +179,8 @@ export function createCharacter(): Character {
   const head = createHead();
   const neck = new Group();
   neck.position.set(0, 1.4, 0);
-  head.group.position.y = 0.58;
-  neck.add(cylinder(0.15, 0.3, skin, [0, 0, 0]), head.group);
+  head.group.position.y = 0.67;
+  neck.add(cylinder(0.145, 0.36, skin, [0, 0.02, 0]), head.group);
 
   const leftArm = createArm(
     new Vector3(0.33, 1.24, 0.02),
@@ -216,7 +212,7 @@ export function createCharacter(): Character {
     const isBlinking =
       seconds % BLINK_EVERY_SECONDS > BLINK_EVERY_SECONDS - BLINK_SECONDS;
     for (const eye of head.eyes) {
-      eye.scale.y = isBlinking ? 0.12 : 1;
+      eye.scale.y = EYE_SCALE * (isBlinking ? 0.12 : 1);
     }
 
     const keyPress = (offset: number) =>
