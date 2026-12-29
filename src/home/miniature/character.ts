@@ -1,29 +1,41 @@
 import {
+  CircleGeometry,
   Group,
   MathUtils,
   Mesh,
-  type MeshStandardMaterial,
-  SphereGeometry,
   TorusGeometry,
   Vector3,
 } from "three";
 
 import { createArm } from "./arm";
-import { ball, limb, matte, roundedBox, stretchBetween } from "./mesh-builders";
+import { createBeard, createHair, HEAD_RADII } from "./head-covering";
+import {
+  ball,
+  cylinder,
+  limb,
+  matte,
+  roundedBox,
+  stretchBetween,
+} from "./mesh-builders";
 
-const HEAD_RADIUS = 0.52;
 const BLINK_EVERY_SECONDS = 3.7;
 const BLINK_SECONDS = 0.14;
+const SMILE_RADIUS = 0.095;
 
 const COLORS = {
-  skin: "#c98d66",
-  blush: "#c4775a",
-  hair: "#1d1715",
+  skin: "#c48760",
+  lips: "#a85a4a",
+  teeth: "#fbf7f0",
+  hair: "#17130f",
+  beard: "#33241c",
   eyes: "#17130f",
-  hoodie: "#3f5be0",
-  hoodieTrim: "#e8ecfb",
-  trousers: "#2a3042",
-  shoes: "#f2f3f7",
+  hoodie: "#2b303c",
+  hoodieTrim: "#6b7283",
+  jeans: "#a9bdd8",
+  shoes: "#dccfb8",
+  soles: "#6a675f",
+  watchStrap: "#101216",
+  watchFace: "#c9cfdd",
 };
 
 const TYPING_HAND = {
@@ -40,84 +52,66 @@ export type Character = {
 
 function onFace(yaw: number, pitch: number): [number, number, number] {
   return [
-    Math.sin(yaw) * Math.cos(pitch) * HEAD_RADIUS,
-    Math.sin(pitch) * HEAD_RADIUS,
-    Math.cos(yaw) * Math.cos(pitch) * HEAD_RADIUS * 0.96,
+    Math.sin(yaw) * Math.cos(pitch) * HEAD_RADII.x,
+    Math.sin(pitch) * HEAD_RADII.y,
+    Math.cos(yaw) * Math.cos(pitch) * HEAD_RADII.z,
   ];
 }
 
-function createHair(hair: MeshStandardMaterial): Group {
-  const group = new Group();
-  const cap = new Mesh(
-    new SphereGeometry(HEAD_RADIUS * 1.06, 48, 32, 0, Math.PI * 2, 0, 1.62),
-    hair,
+function createEye(side: number): Group {
+  const eye = new Group();
+  eye.position.set(...onFace(side * 0.36, 0.02));
+  eye.rotation.y = side * 0.36;
+  eye.add(
+    ball([0.05, 0.068, 0.025], matte(COLORS.eyes, 0.2), [0, 0, 0]),
+    ball([0.016, 0.019, 0.01], matte("#ffffff", 0.3), [0.016, 0.026, 0.022]),
   );
-  cap.rotation.x = -0.62;
-  cap.castShadow = true;
-  group.add(cap);
-
-  const quiffTufts: [x: number, y: number, z: number, size: number][] = [
-    [-0.3, 0.4, 0.27, 0.15],
-    [-0.14, 0.47, 0.32, 0.18],
-    [0.06, 0.5, 0.32, 0.2],
-    [0.25, 0.44, 0.27, 0.17],
-  ];
-  for (const [x, y, z, size] of quiffTufts) {
-    const tuft = ball([size * 1.15, size * 0.8, size], hair, [x, y, z]);
-    tuft.rotation.z = -0.25;
-    group.add(tuft);
-  }
-  return group;
+  return eye;
 }
 
-function createHead(skin: MeshStandardMaterial) {
+function createSmile(): Group {
+  const smile = new Group();
+  const teeth = new Mesh(
+    new CircleGeometry(SMILE_RADIUS, 32, Math.PI, Math.PI),
+    matte(COLORS.teeth, 0.4),
+  );
+  const lowerLip = new Mesh(
+    new TorusGeometry(SMILE_RADIUS, 0.014, 10, 28, Math.PI),
+    matte(COLORS.lips),
+  );
+  lowerLip.rotation.z = Math.PI;
+  smile.add(teeth, lowerLip);
+  smile.scale.y = 0.62;
+  const [, y, z] = onFace(0, -0.31);
+  smile.position.set(0, y, z + 0.022);
+  smile.rotation.x = 0.36;
+  return smile;
+}
+
+function createHead() {
   const group = new Group();
+  const skin = matte(COLORS.skin, 0.65);
   const hair = matte(COLORS.hair, 0.6);
-  const eyeMaterial = matte(COLORS.eyes, 0.2);
-  const highlight = matte("#ffffff", 0.3);
-  const blush = matte(COLORS.blush);
+  const eyes = [createEye(-1), createEye(1)];
 
   group.add(
-    ball(
-      [HEAD_RADIUS, HEAD_RADIUS * 0.97, HEAD_RADIUS * 0.96],
-      skin,
-      [0, 0, 0],
-    ),
+    ball(HEAD_RADII.toArray(), skin, [0, 0, 0]),
+    ball([0.062, 0.058, 0.07], skin, onFace(0, -0.1)),
     createHair(hair),
-    ball([0.05, 0.045, 0.05], skin, onFace(0, -0.12)),
+    createBeard(matte(COLORS.beard, 0.85)),
+    createSmile(),
+    ...eyes,
   );
-
-  const eyes = [-1, 1].map((side) => {
-    const eye = new Group();
-    eye.position.set(...onFace(side * 0.36, 0.02));
-    eye.rotation.y = side * 0.36;
-    eye.add(
-      ball([0.052, 0.074, 0.025], eyeMaterial, [0, 0, 0]),
-      ball([0.017, 0.02, 0.01], highlight, [0.016, 0.028, 0.022]),
-    );
-    return eye;
-  });
-  group.add(...eyes);
 
   for (const side of [-1, 1]) {
-    const brow = limb(0.1, 0.018, hair);
-    brow.position.set(...onFace(side * 0.37, 0.3));
-    brow.rotation.set(0, side * 0.37, Math.PI / 2 - side * 0.12);
+    const brow = limb(0.12, 0.026, hair);
+    brow.position.set(...onFace(side * 0.37, 0.32));
+    brow.rotation.set(0, side * 0.37, Math.PI / 2 - side * 0.16);
     group.add(
       brow,
-      ball([0.07, 0.11, 0.08], skin, [side * HEAD_RADIUS, -0.03, 0]),
-      ball([0.065, 0.04, 0.015], blush, onFace(side * 0.58, -0.24)),
+      ball([0.07, 0.11, 0.08], skin, [side * HEAD_RADII.x, -0.03, 0]),
     );
   }
-
-  const smile = new Mesh(
-    new TorusGeometry(0.095, 0.015, 10, 28, Math.PI * 0.8),
-    eyeMaterial,
-  );
-  smile.position.set(...onFace(0, -0.27));
-  smile.rotation.set(0.25, 0, Math.PI * 1.1);
-  group.add(smile);
-
   return { group, eyes };
 }
 
@@ -125,8 +119,9 @@ function createSeatedBody(): Group {
   const group = new Group();
   const hoodie = matte(COLORS.hoodie);
   const trim = matte(COLORS.hoodieTrim);
-  const trousers = matte(COLORS.trousers);
+  const jeans = matte(COLORS.jeans);
   const shoes = matte(COLORS.shoes);
+  const soles = matte(COLORS.soles);
 
   const hood = new Mesh(new TorusGeometry(0.25, 0.1, 16, 40), hoodie);
   hood.position.set(0, 1.36, -0.04);
@@ -138,8 +133,8 @@ function createSeatedBody(): Group {
     const hip = new Vector3(side * 0.17, 0.72, 0.05);
     const knee = new Vector3(side * 0.2, 0.7, 0.5);
     const ankle = new Vector3(side * 0.2, 0.2, 0.52);
-    const thigh = limb(0.45, 0.15, trousers);
-    const shin = limb(0.42, 0.12, trousers);
+    const thigh = limb(0.45, 0.15, jeans);
+    const shin = limb(0.42, 0.12, jeans);
     stretchBetween(thigh, hip, knee);
     stretchBetween(shin, knee, ankle);
 
@@ -150,17 +145,33 @@ function createSeatedBody(): Group {
       thigh,
       shin,
       hoodieString,
-      roundedBox([0.2, 0.15, 0.36], 0.07, shoes, [side * 0.2, 0.08, 0.58]),
+      roundedBox([0.21, 0.15, 0.36], 0.07, shoes, [side * 0.2, 0.11, 0.58]),
+      roundedBox([0.23, 0.07, 0.4], 0.03, soles, [side * 0.2, 0.035, 0.58]),
     );
   }
   return group;
+}
+
+function createWatch(): Group {
+  const watch = new Group();
+  const strap = cylinder(0.108, 0.06, matte(COLORS.watchStrap), [0, 0, 0]);
+  const face = cylinder(
+    0.055,
+    0.03,
+    matte(COLORS.watchFace, 0.3),
+    [0, 0, 0.11],
+  );
+  face.rotation.x = Math.PI / 2;
+  watch.add(strap, face);
+  watch.position.y = 0.1;
+  return watch;
 }
 
 export function createCharacter(): Character {
   const group = new Group();
   const skin = matte(COLORS.skin, 0.65);
   const sleeve = matte(COLORS.hoodie);
-  const head = createHead(skin);
+  const head = createHead();
   const neck = new Group();
   neck.position.set(0, 1.4, 0);
   head.group.position.y = 0.46;
@@ -172,6 +183,7 @@ export function createCharacter(): Character {
     sleeve,
     skin,
   );
+  leftArm.forearm.add(createWatch());
   const rightArm = createArm(
     new Vector3(-0.33, 1.24, 0.02),
     new Vector3(-1, -0.8, -0.3),

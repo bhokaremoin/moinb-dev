@@ -8,6 +8,8 @@ const LONGEST_REACH = (UPPER_ARM_LENGTH + FOREARM_LENGTH) * 0.995;
 
 export type Arm = {
   group: Group;
+  /** Its local up axis runs from the elbow to the wrist. */
+  forearm: Mesh;
   /** Moves the hand to a point and bends the elbow to match. */
   reachFor: (target: Vector3) => void;
 };
@@ -47,5 +49,5 @@ export function createArm(
     hand.position.copy(wrist);
   }
 
-  return { group, reachFor };
+  return { group, forearm, reachFor };
 }

@@ -3,6 +3,8 @@ import { Group, type Object3D } from "three";
 import { ball, cylinder, limb, matte, roundedBox } from "./mesh-builders";
 
 const DESK_TOP = 0.92;
+// Below this a shrinking piece is only a stray dot.
+const SMALLEST_VISIBLE_PIECE = 0.05;
 
 const COLORS = {
   plinth: "#8fa3ff",
@@ -13,6 +15,9 @@ const COLORS = {
   chair: "#39415a",
   pot: "#f2f3f7",
   leaf: "#2fa86a",
+  helmet: "#1b1e26",
+  helmetVisor: "#4c5a86",
+  helmetStripe: "#a6e22e",
   database: "#2fa86a",
   api: "#f2a541",
   browser: "#f7f8fa",
@@ -89,10 +94,26 @@ function createPlant(): Group {
 function createMug(): Group {
   const group = new Group();
   const ceramic = matte("#f7f8fa", 0.4);
-  group.position.set(-0.72, DESK_TOP, 0.85);
+  group.position.set(0.92, DESK_TOP, 0.58);
   group.add(
     cylinder(0.085, 0.17, ceramic, [0, 0.085, 0]),
     cylinder(0.07, 0.01, matte("#4a2c1c", 0.3), [0, 0.168, 0]),
+  );
+  return group;
+}
+
+function createHelmet(): Group {
+  const group = new Group();
+  const shell = matte(COLORS.helmet, 0.35);
+  const visor = matte(COLORS.helmetVisor, 0.15);
+  const stripe = matte(COLORS.helmetStripe);
+  group.position.set(-0.78, DESK_TOP + 0.2, 0.98);
+  group.rotation.y = 0.2;
+  group.add(
+    ball([0.2, 0.22, 0.24], shell, [0, 0, 0]),
+    ball([0.186, 0.125, 0.212], visor, [0, 0.03, 0.04]),
+    roundedBox([0.3, 0.12, 0.27], 0.058, shell, [0, -0.14, 0.09]),
+    ball([0.035, 0.228, 0.236], stripe, [0, 0.005, -0.012]),
   );
   return group;
 }
@@ -141,6 +162,7 @@ export function createWorkspace(): Workspace {
     createChair(),
     createPlant(),
     createMug(),
+    createHelmet(),
     project,
   );
 
@@ -149,8 +171,8 @@ export function createWorkspace(): Workspace {
     setProjectPieces: (sizeOf) => {
       projectPieces.forEach((piece, index) => {
         const size = sizeOf(index);
-        piece.visible = size > 0;
-        piece.scale.setScalar(Math.max(size, 0.001));
+        piece.visible = size > SMALLEST_VISIBLE_PIECE;
+        piece.scale.setScalar(size);
       });
     },
   };
