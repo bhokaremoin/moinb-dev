@@ -76,9 +76,9 @@ export function createMiniatureScene(
   diorama.add(character.group, workspace.group, screenLight);
   scene.add(diorama);
 
-  const camera = new PerspectiveCamera(27, 1, 0.1, 30);
+  const camera = new PerspectiveCamera(28, 1, 0.1, 30);
   camera.position.set(0, 3.1, 8);
-  camera.lookAt(-0.1, 0.95, 0);
+  camera.lookAt(-0.1, 1.05, 0);
 
   let frameRequest: number | undefined;
   let previousFrameMs: number | undefined;

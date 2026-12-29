@@ -8,7 +8,8 @@ import {
 } from "three";
 
 import { createArm } from "./arm";
-import { createBeard, createHair, HEAD_RADII } from "./head-covering";
+import { createBeard, createHair } from "./head-covering";
+import { createSkull, facePoint } from "./head-shape";
 import {
   ball,
   cylinder,
@@ -20,15 +21,16 @@ import {
 
 const BLINK_EVERY_SECONDS = 3.7;
 const BLINK_SECONDS = 0.14;
-const SMILE_RADIUS = 0.095;
+const SMILE_RADIUS = 0.085;
 
 const COLORS = {
-  skin: "#c48760",
-  lips: "#a85a4a",
+  skin: "#c08a66",
+  lips: "#9d6050",
   teeth: "#fbf7f0",
   hair: "#17130f",
-  beard: "#33241c",
-  eyes: "#17130f",
+  beard: "#372920",
+  eyes: "#2b1a12",
+  eyeWhites: "#f4efe8",
   hoodie: "#2b303c",
   hoodieTrim: "#6b7283",
   jeans: "#a9bdd8",
@@ -50,21 +52,25 @@ export type Character = {
   pose: (seconds: number, greeting: number) => void;
 };
 
-function onFace(yaw: number, pitch: number): [number, number, number] {
-  return [
-    Math.sin(yaw) * Math.cos(pitch) * HEAD_RADII.x,
-    Math.sin(pitch) * HEAD_RADII.y,
-    Math.cos(yaw) * Math.cos(pitch) * HEAD_RADII.z,
-  ];
-}
-
 function createEye(side: number): Group {
   const eye = new Group();
-  eye.position.set(...onFace(side * 0.36, 0.02));
-  eye.rotation.y = side * 0.36;
+  const lash = new Mesh(
+    new TorusGeometry(0.058, 0.009, 8, 24, Math.PI),
+    matte(COLORS.hair),
+  );
+  lash.position.set(0, -0.006, 0.012);
+  lash.scale.y = 0.66;
+  eye.position.copy(facePoint(side * 0.45, -0.04));
+  eye.rotation.y = side * 0.42;
   eye.add(
-    ball([0.05, 0.068, 0.025], matte(COLORS.eyes, 0.2), [0, 0, 0]),
-    ball([0.016, 0.019, 0.01], matte("#ffffff", 0.3), [0.016, 0.026, 0.022]),
+    ball([0.058, 0.036, 0.02], matte(COLORS.eyeWhites, 0.4), [0, 0, 0]),
+    ball([0.034, 0.035, 0.014], matte(COLORS.eyes, 0.2), [
+      side * -0.004,
+      0,
+      0.012,
+    ]),
+    ball([0.01, 0.011, 0.006], matte("#ffffff", 0.3), [0.012, 0.014, 0.023]),
+    lash,
   );
   return eye;
 }
@@ -76,15 +82,20 @@ function createSmile(): Group {
     matte(COLORS.teeth, 0.4),
   );
   const lowerLip = new Mesh(
-    new TorusGeometry(SMILE_RADIUS, 0.014, 10, 28, Math.PI),
+    new TorusGeometry(SMILE_RADIUS, 0.015, 10, 28, Math.PI),
     matte(COLORS.lips),
   );
   lowerLip.rotation.z = Math.PI;
-  smile.add(teeth, lowerLip);
-  smile.scale.y = 0.62;
-  const [, y, z] = onFace(0, -0.31);
-  smile.position.set(0, y, z + 0.022);
-  smile.rotation.x = 0.36;
+  const upperLip = ball(
+    [SMILE_RADIUS, 0.026, 0.014],
+    matte(COLORS.lips),
+    [0, 0.006, 0],
+  );
+  smile.add(teeth, lowerLip, upperLip);
+  smile.scale.y = 0.5;
+  smile.position.copy(facePoint(0, -0.565));
+  smile.position.z += 0.016;
+  smile.rotation.x = 0.3;
   return smile;
 }
 
@@ -95,8 +106,7 @@ function createHead() {
   const eyes = [createEye(-1), createEye(1)];
 
   group.add(
-    ball(HEAD_RADII.toArray(), skin, [0, 0, 0]),
-    ball([0.062, 0.058, 0.07], skin, onFace(0, -0.1)),
+    createSkull(skin),
     createHair(hair),
     createBeard(matte(COLORS.beard, 0.85)),
     createSmile(),
@@ -104,13 +114,12 @@ function createHead() {
   );
 
   for (const side of [-1, 1]) {
-    const brow = limb(0.12, 0.026, hair);
-    brow.position.set(...onFace(side * 0.37, 0.32));
-    brow.rotation.set(0, side * 0.37, Math.PI / 2 - side * 0.16);
-    group.add(
-      brow,
-      ball([0.07, 0.11, 0.08], skin, [side * HEAD_RADII.x, -0.03, 0]),
-    );
+    const brow = ball([0.096, 0.028, 0.022], hair, [0, 0, 0]);
+    brow.position.copy(facePoint(side * 0.45, 0.135));
+    brow.rotation.set(0, side * 0.45, side * -0.09);
+    const ear = ball([0.045, 0.1, 0.07], skin, [side * 0.4, -0.08, -0.02]);
+    ear.rotation.z = side * -0.12;
+    group.add(brow, ear);
   }
   return { group, eyes };
 }
@@ -124,7 +133,7 @@ function createSeatedBody(): Group {
   const soles = matte(COLORS.soles);
 
   const hood = new Mesh(new TorusGeometry(0.25, 0.1, 16, 40), hoodie);
-  hood.position.set(0, 1.36, -0.04);
+  hood.position.set(0, 1.33, -0.05);
   hood.rotation.x = Math.PI / 2 + 0.2;
   hood.castShadow = true;
   group.add(ball([0.4, 0.48, 0.32], hoodie, [0, 1.0, 0]), hood);
@@ -174,8 +183,8 @@ export function createCharacter(): Character {
   const head = createHead();
   const neck = new Group();
   neck.position.set(0, 1.4, 0);
-  head.group.position.y = 0.46;
-  neck.add(head.group);
+  head.group.position.y = 0.58;
+  neck.add(cylinder(0.15, 0.3, skin, [0, 0, 0]), head.group);
 
   const leftArm = createArm(
     new Vector3(0.33, 1.24, 0.02),
