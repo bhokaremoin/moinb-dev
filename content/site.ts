@@ -12,6 +12,7 @@ export type SiteProfile = {
   location: string;
   headline: { before: string; emphasis: string; after: string };
   intro: string;
+  greeting: string;
   email: string;
   resumeUrl: string;
   socials: { github: string; linkedin: string };
@@ -31,6 +32,7 @@ export const site: SiteProfile = {
   },
   intro:
     "Senior full-stack engineer at BrowserStack, working on Percy, its visual testing suite. Before that I built billing, search and AI code generation features at SuperAGI. IIIT Pune graduate and Smart India Hackathon 2023 winner.",
+  greeting: "Hi, I'm Moin! 👋",
   email: "bhokaremoin@gmail.com",
   // Linked rather than kept in public/: the PDF has a phone number, and this repo is public.
   resumeUrl:

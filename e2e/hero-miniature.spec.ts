@@ -1,0 +1,69 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { ROOT_URL } from "./hosts";
+
+const waveButton = (page: Page) =>
+  page.getByRole("button", { name: "Wave hello again" });
+const greeting = (page: Page) => page.getByText("Hi, I'm Moin!");
+const miniature = (page: Page) =>
+  page.getByRole("img", { name: /3D miniature of Moin/ });
+
+// Software-rendered WebGL on a busy machine draws slowly, and the greeting runs on drawn frames.
+const GREETING_TIMEOUT = 25_000;
+
+test("the miniature says hello, goes back to work, and waves again on click", async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto(`${ROOT_URL}/`);
+
+  await expect(waveButton(page)).toBeVisible({ timeout: GREETING_TIMEOUT });
+  await expect(greeting(page)).toHaveCSS("opacity", "1");
+  await expect(greeting(page)).toHaveCSS("opacity", "0", {
+    timeout: GREETING_TIMEOUT,
+  });
+
+  await waveButton(page).click();
+  await expect(greeting(page)).toHaveCSS("opacity", "1");
+});
+
+test("the miniature keeps moving while it works", async ({ page }) => {
+  test.slow();
+  await page.goto(`${ROOT_URL}/`);
+  await expect(waveButton(page)).toBeVisible({ timeout: GREETING_TIMEOUT });
+  await expect(greeting(page)).toHaveCSS("opacity", "0", {
+    timeout: GREETING_TIMEOUT,
+  });
+
+  const firstFrame = await miniature(page).screenshot();
+  await expect
+    .poll(async () => (await miniature(page).screenshot()).equals(firstFrame))
+    .toBe(false);
+});
+
+test("visitors who prefer reduced motion get a still miniature", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`${ROOT_URL}/`);
+
+  await expect(miniature(page)).toHaveCSS("opacity", "1", {
+    timeout: GREETING_TIMEOUT,
+  });
+  await expect(greeting(page)).toHaveCSS("opacity", "1");
+  await expect(waveButton(page)).toHaveCount(0);
+
+  const firstFrame = await miniature(page).screenshot();
+  await page.waitForTimeout(500);
+  expect((await miniature(page).screenshot()).equals(firstFrame)).toBe(true);
+});
+
+test("the hero still works when the browser has no WebGL", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto(`${ROOT_URL}/`);
+
+  await expect(miniature(page)).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /See my work/ })).toBeVisible();
+});

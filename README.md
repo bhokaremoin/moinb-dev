@@ -31,6 +31,8 @@ Browsers resolve `*.localhost` to your machine, so no `/etc/hosts` changes are n
 ## Editing content
 
 - **Profile** (name, intro, experience, email, socials): `content/site.ts`
+- **3D miniature** (home page): its greeting is `greeting` in `content/site.ts`; its looks (hair, skin,
+  clothes) are in `src/home/miniature/character.ts`, the desk in `workspace.ts` beside it.
 - **Projects**: `content/projects/*.mdx`. Frontmatter is validated at build time; see
   `velite.config.ts` for every field. Use `<ArchitectureDiagram />` and `<MetricCards />` in the
   body to place the diagram and results; set `caseStudy: false` for archive-only entries.
