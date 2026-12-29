@@ -31,6 +31,8 @@ test("the miniature keeps moving while it works", async ({ page }) => {
   test.slow();
   await page.goto(`${ROOT_URL}/`);
   await expect(waveButton(page)).toBeVisible({ timeout: GREETING_TIMEOUT });
+  // The bubble also starts at 0, so wait for it to appear or its fade-in counts as movement.
+  await expect(greeting(page)).toHaveCSS("opacity", "1");
   await expect(greeting(page)).toHaveCSS("opacity", "0", {
     timeout: GREETING_TIMEOUT,
   });
