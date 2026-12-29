@@ -4,9 +4,10 @@ import { ROOT_URL } from "./hosts";
 
 const waveButton = (page: Page) =>
   page.getByRole("button", { name: "Wave hello again" });
-const greeting = (page: Page) => page.getByText("Hi, I'm Moin!");
+const greeting = (page: Page) =>
+  page.getByText("Hi, I'm Jarvis, Moin's AI agent");
 const miniature = (page: Page) =>
-  page.getByRole("img", { name: /3D miniature of Moin/ });
+  page.getByRole("img", { name: /3D miniature of Jarvis/ });
 
 // Software-rendered WebGL on a busy machine draws slowly, and the greeting runs on drawn frames.
 const GREETING_TIMEOUT = 25_000;

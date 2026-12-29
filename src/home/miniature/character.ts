@@ -1,43 +1,41 @@
-import { Color, Group, MathUtils, Mesh, TorusGeometry, Vector3 } from "three";
+import {
+  Group,
+  MathUtils,
+  Mesh,
+  type MeshStandardMaterial,
+  TorusGeometry,
+  Vector3,
+} from "three";
 
 import { createArm } from "./arm";
-import { beardDensity, createHair } from "./head-covering";
-import { createFace, facePoint } from "./head-shape";
+import { armourPanel, type PanelRow } from "./armour-panel";
 import {
   ball,
   cylinder,
+  glowing,
   limb,
-  matte,
+  metal,
   roundedBox,
   stretchBetween,
 } from "./mesh-builders";
 
-const BLINK_EVERY_SECONDS = 3.7;
-const BLINK_SECONDS = 0.14;
-const EYE_SCALE = 1.12;
+const BLINK_EVERY_SECONDS = 4.3;
+const BLINK_SECONDS = 0.13;
+const HEAD_HEIGHT = 0.47;
 
 const COLORS = {
-  skin: "#d69e80",
-  lips: "#b57767",
-  lipLine: "#7d4a40",
-  hair: "#17130f",
-  beard: "#3d2c23",
-  eyes: "#2b1a12",
-  eyeWhites: "#f4efe8",
-  hoodie: "#2b303c",
-  hoodieTrim: "#6b7283",
-  jeans: "#a9bdd8",
-  shoes: "#dccfb8",
-  soles: "#6a675f",
-  watchStrap: "#101216",
-  watchFace: "#c9cfdd",
+  armour: "#39415a",
+  joints: "#1d212c",
+  plate: "#aeb8d0",
+  accent: "#3f5be0",
+  glow: "#4cc4ff",
 };
 
 const TYPING_HAND = {
-  left: new Vector3(0.15, 1.0, 0.68),
-  right: new Vector3(-0.15, 1.0, 0.68),
+  left: new Vector3(0.17, 1.0, 0.64),
+  right: new Vector3(-0.17, 1.0, 0.64),
 };
-const WAVING_HAND = new Vector3(0.86, 1.68, 0.3);
+const WAVING_HAND = new Vector3(0.88, 1.68, 0.3);
 
 export type Character = {
   group: Group;
@@ -45,164 +43,201 @@ export type Character = {
   pose: (seconds: number, greeting: number) => void;
 };
 
-function createEye(side: number): Group {
-  const eye = new Group();
-  const lash = new Mesh(
-    new TorusGeometry(0.058, 0.009, 8, 24, Math.PI),
-    matte(COLORS.hair),
-  );
-  lash.position.set(0, -0.006, 0.012);
-  lash.scale.y = 0.66;
-  eye.position.copy(facePoint(side * 0.45, -0.04));
-  eye.rotation.y = side * 0.42;
-  eye.scale.setScalar(EYE_SCALE);
-  eye.add(
-    ball([0.058, 0.036, 0.02], matte(COLORS.eyeWhites, 0.4), [0, 0, 0]),
-    ball([0.034, 0.035, 0.014], matte(COLORS.eyes, 0.2), [
-      side * -0.004,
-      0,
-      0.012,
-    ]),
-    ball([0.01, 0.011, 0.006], matte("#ffffff", 0.3), [0.012, 0.014, 0.023]),
-    lash,
-  );
-  return eye;
+type ArmourMaterials = Record<
+  "armour" | "joints" | "plate" | "accent",
+  MeshStandardMaterial
+>;
+
+function faceDepth(x: number, y: number): number {
+  return 0.45 - x * x * 0.95 - (y - 0.02) ** 2 * 0.55;
 }
 
-/** A closed, slightly upturned mouth. */
-function createMouth(): Group {
-  const mouth = new Group();
-  const lips = matte(COLORS.lips, 0.6);
-  const lipLine = new Mesh(
-    new TorusGeometry(0.15, 0.0055, 8, 32, Math.PI * 0.42),
-    matte(COLORS.lipLine),
-  );
-  lipLine.position.set(0, 0.148, 0.019);
-  lipLine.rotation.z = Math.PI * 1.29;
-  mouth.add(
-    ball([0.08, 0.018, 0.016], lips, [0, 0.011, 0]),
-    ball([0.07, 0.024, 0.021], lips, [0, -0.014, 0]),
-    lipLine,
-  );
-  mouth.position.copy(facePoint(0, -0.59));
-  mouth.position.z += 0.004;
-  mouth.rotation.x = 0.25;
-  return mouth;
+function mirrored(rows: PanelRow[]): PanelRow[] {
+  return rows.map(([y, left, right]) => [y, -right, -left]);
 }
 
-function createHead() {
+function createHelmet({ armour, joints, plate, accent }: ArmourMaterials) {
   const group = new Group();
-  const skin = matte(COLORS.skin, 0.65);
-  const hair = matte(COLORS.hair, 0.6);
-  const faceMaterial = matte("#ffffff", 0.7);
-  faceMaterial.vertexColors = true;
-  const skinColor = new Color(COLORS.skin);
-  const beardColor = new Color(COLORS.beard);
-  const eyes = [createEye(-1), createEye(1)];
+  const eyeGlow = glowing(COLORS.glow, 1);
+  const raised = (height: number) => (x: number, y: number) =>
+    faceDepth(x, y) + height;
 
+  const faceplate = armourPanel(
+    [
+      [0.31, -0.13, 0.13],
+      [0.2, -0.29, 0.29],
+      [0.02, -0.32, 0.32],
+      [-0.16, -0.28, 0.28],
+      [-0.35, -0.14, 0.14],
+    ],
+    faceDepth,
+    0.13,
+    plate,
+  );
+  const foreheadStripe = armourPanel(
+    [
+      [0.3, -0.09, 0.09],
+      [0.15, -0.025, 0.025],
+    ],
+    raised(0.008),
+    0.01,
+    accent,
+  );
+  const mouth = armourPanel(
+    [
+      [-0.2, -0.085, 0.085],
+      [-0.222, -0.065, 0.065],
+    ],
+    raised(0.004),
+    0.005,
+    joints,
+  );
   group.add(
-    createFace(faceMaterial, (yaw, pitch) =>
-      skinColor.clone().lerp(beardColor, beardDensity(yaw, pitch)),
-    ),
-    createHair(hair),
-    createMouth(),
-    ...eyes,
+    roundedBox([0.8, 0.8, 0.76], 0.3, armour, [0, 0.02, 0]),
+    roundedBox([0.4, 0.2, 0.34], 0.09, armour, [0, -0.33, 0.17]),
+    faceplate,
+    foreheadStripe,
+    mouth,
   );
 
-  for (const side of [-1, 1]) {
-    const brow = ball([0.096, 0.028, 0.022], hair, [0, 0, 0]);
-    brow.position.copy(facePoint(side * 0.45, 0.115));
-    brow.rotation.set(0, side * 0.45, side * -0.09);
-    const ear = ball([0.045, 0.1, 0.07], skin, [side * 0.4, -0.08, -0.02]);
-    ear.rotation.z = side * -0.12;
-    group.add(brow, ear);
-  }
+  const socketRows: PanelRow[] = [
+    [0.095, 0.075, 0.225],
+    [0.03, 0.05, 0.262],
+    [-0.045, 0.085, 0.225],
+  ];
+  const eyeRows: PanelRow[] = [
+    [0.036, -0.055, 0.06],
+    [0, -0.075, 0.085],
+    [-0.036, -0.05, 0.055],
+  ];
+  const cheekLineRows: PanelRow[] = [
+    [-0.06, 0.2, 0.21],
+    [-0.17, 0.165, 0.175],
+    [-0.32, 0.1, 0.11],
+  ];
+  const eyes = [-1, 1].map((side) => {
+    const facing = (rows: PanelRow[]) => (side > 0 ? rows : mirrored(rows));
+    // The eye is built around its own middle so that blinking closes it in place.
+    const eye = armourPanel(
+      facing(eyeRows),
+      (x, y) => faceDepth(x + side * 0.155, y + 0.027) + 0.012,
+      0.006,
+      eyeGlow,
+    );
+    eye.position.set(side * 0.155, 0.027, 0);
+
+    const earpiece = cylinder(0.13, 0.08, plate, [side * 0.41, 0, 0]);
+    const earLight = cylinder(0.06, 0.09, eyeGlow, [side * 0.415, 0, 0]);
+    earpiece.rotation.z = Math.PI / 2;
+    earLight.rotation.z = Math.PI / 2;
+    group.add(
+      armourPanel(facing(socketRows), raised(0.006), 0.008, joints),
+      armourPanel(facing(cheekLineRows), raised(0.003), 0, joints),
+      eye,
+      earpiece,
+      earLight,
+    );
+    return eye;
+  });
   return { group, eyes };
 }
 
-function createSeatedBody(): Group {
+function createChestLight(plate: MeshStandardMaterial) {
   const group = new Group();
-  const hoodie = matte(COLORS.hoodie);
-  const trim = matte(COLORS.hoodieTrim);
-  const jeans = matte(COLORS.jeans);
-  const shoes = matte(COLORS.shoes);
-  const soles = matte(COLORS.soles);
+  const light = glowing(COLORS.glow, 1);
+  const core = cylinder(0.075, 0.03, light, [0, 0, 0]);
+  core.rotation.x = Math.PI / 2;
+  const rim = new Mesh(new TorusGeometry(0.098, 0.02, 12, 40), plate);
+  group.add(core, rim);
+  group.position.set(0, 1.2, 0.285);
+  return { group, light };
+}
 
-  const hood = new Mesh(new TorusGeometry(0.25, 0.1, 16, 40), hoodie);
-  hood.position.set(0, 1.33, -0.05);
-  hood.rotation.x = Math.PI / 2 + 0.2;
-  hood.castShadow = true;
-  group.add(ball([0.4, 0.48, 0.32], hoodie, [0, 1.0, 0]), hood);
+function createSeatedBody({ armour, joints, plate, accent }: ArmourMaterials) {
+  const group = new Group();
+  const chestPlate = armourPanel(
+    [
+      [1.36, -0.27, 0.27],
+      [1.22, -0.35, 0.35],
+      [0.98, -0.2, 0.2],
+    ],
+    (x) => 0.275 - x * x * 0.45,
+    0.06,
+    accent,
+  );
+
+  group.add(
+    cylinder(0.13, 0.24, joints, [0, 1.42, 0]),
+    roundedBox([0.76, 0.5, 0.48], 0.15, armour, [0, 1.14, 0]),
+    roundedBox([0.46, 0.34, 0.36], 0.12, joints, [0, 0.82, 0]),
+    roundedBox([0.54, 0.16, 0.42], 0.07, armour, [0, 0.68, 0.02]),
+    chestPlate,
+  );
 
   for (const side of [-1, 1]) {
-    const hip = new Vector3(side * 0.17, 0.72, 0.05);
+    const hip = new Vector3(side * 0.17, 0.7, 0.05);
     const knee = new Vector3(side * 0.2, 0.7, 0.5);
     const ankle = new Vector3(side * 0.2, 0.2, 0.52);
-    const thigh = limb(0.45, 0.15, jeans);
-    const shin = limb(0.42, 0.12, jeans);
+    const thigh = limb(0.4, 0.13, joints);
+    const shin = limb(0.36, 0.12, armour);
     stretchBetween(thigh, hip, knee);
     stretchBetween(shin, knee, ankle);
-
-    const hoodieString = limb(0.16, 0.014, trim);
-    hoodieString.position.set(side * 0.09, 1.16, 0.31);
-    hoodieString.rotation.x = -0.25;
     group.add(
       thigh,
       shin,
-      hoodieString,
-      roundedBox([0.21, 0.15, 0.36], 0.07, shoes, [side * 0.2, 0.11, 0.58]),
-      roundedBox([0.23, 0.07, 0.4], 0.03, soles, [side * 0.2, 0.035, 0.58]),
+      ball([0.17, 0.14, 0.18], plate, [side * 0.42, 1.31, 0]),
+      ball([0.14, 0.14, 0.14], plate, [side * 0.2, 0.7, 0.53]),
+      roundedBox([0.21, 0.16, 0.36], 0.06, armour, [side * 0.2, 0.08, 0.58]),
+      roundedBox([0.16, 0.05, 0.14], 0.02, accent, [side * 0.2, 0.16, 0.64]),
     );
   }
   return group;
 }
 
-function createWatch(): Group {
-  const watch = new Group();
-  const strap = cylinder(0.108, 0.06, matte(COLORS.watchStrap), [0, 0, 0]);
-  const face = cylinder(
-    0.055,
-    0.03,
-    matte(COLORS.watchFace, 0.3),
-    [0, 0, 0.11],
-  );
-  face.rotation.x = Math.PI / 2;
-  watch.add(strap, face);
-  watch.position.y = 0.1;
-  return watch;
-}
-
 export function createCharacter(): Character {
   const group = new Group();
-  const skin = matte(COLORS.skin, 0.65);
-  const sleeve = matte(COLORS.hoodie);
-  const head = createHead();
+  const materials: ArmourMaterials = {
+    armour: metal(COLORS.armour),
+    joints: metal(COLORS.joints, 0.55),
+    plate: metal(COLORS.plate, 0.3),
+    accent: metal(COLORS.accent),
+  };
+  const helmet = createHelmet(materials);
+  const chestLight = createChestLight(materials.plate);
   const neck = new Group();
-  neck.position.set(0, 1.4, 0);
-  head.group.position.y = 0.67;
-  neck.add(cylinder(0.145, 0.36, skin, [0, 0.02, 0]), head.group);
+  helmet.group.position.y = HEAD_HEIGHT;
+  neck.add(helmet.group);
 
+  const armMaterials = {
+    armour: materials.armour,
+    joints: materials.joints,
+    hand: materials.plate,
+    palmLight: chestLight.light,
+  };
   const leftArm = createArm(
-    new Vector3(0.33, 1.24, 0.02),
+    new Vector3(0.4, 1.26, 0.02),
     new Vector3(1, -0.8, -0.3),
-    sleeve,
-    skin,
+    armMaterials,
   );
-  leftArm.forearm.add(createWatch());
   const rightArm = createArm(
-    new Vector3(-0.33, 1.24, 0.02),
+    new Vector3(-0.4, 1.26, 0.02),
     new Vector3(-1, -0.8, -0.3),
-    sleeve,
-    skin,
+    armMaterials,
   );
-  group.add(createSeatedBody(), neck, leftArm.group, rightArm.group);
+  group.add(
+    createSeatedBody(materials),
+    chestLight.group,
+    neck,
+    leftArm.group,
+    rightArm.group,
+  );
 
   function pose(seconds: number, greeting: number) {
     const typing = 1 - greeting;
-    const breathing = Math.sin(seconds * 1.8) * 0.008;
+    const hover = Math.sin(seconds * 1.8) * 0.008;
     const glance = Math.sin(seconds * 0.7) * 0.08;
 
-    neck.position.y = 1.4 + breathing;
+    neck.position.y = 1.44 + hover;
     neck.rotation.set(
       MathUtils.lerp(0.2 + Math.sin(seconds * 2.4) * 0.02, -0.02, greeting),
       MathUtils.lerp(glance, 0.42, greeting),
@@ -211,9 +246,10 @@ export function createCharacter(): Character {
 
     const isBlinking =
       seconds % BLINK_EVERY_SECONDS > BLINK_EVERY_SECONDS - BLINK_SECONDS;
-    for (const eye of head.eyes) {
-      eye.scale.y = EYE_SCALE * (isBlinking ? 0.12 : 1);
+    for (const eye of helmet.eyes) {
+      eye.scale.y = isBlinking ? 0.15 : 1 + greeting * 0.2;
     }
+    chestLight.light.emissiveIntensity = 1.05 + Math.sin(seconds * 2.6) * 0.3;
 
     const keyPress = (offset: number) =>
       Math.max(Math.sin(seconds * 15 + offset), 0) * 0.045 * typing;

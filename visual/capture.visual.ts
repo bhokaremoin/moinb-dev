@@ -21,7 +21,7 @@ async function openWithTheme(page: Page, target: PageTarget, theme: Theme) {
 /** The miniature loads only once it is on screen, which on phones means after scrolling. */
 async function waitForMiniature(page: Page) {
   await page
-    .getByRole("img", { name: /3D miniature of Moin/ })
+    .getByRole("img", { name: /3D miniature of Jarvis/ })
     .scrollIntoViewIfNeeded();
   await expect(
     page.getByRole("button", { name: "Wave hello again" }),

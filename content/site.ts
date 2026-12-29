@@ -32,7 +32,7 @@ export const site: SiteProfile = {
   },
   intro:
     "Senior full-stack engineer at BrowserStack, working on Percy, its visual testing suite. Before that I built billing, search and AI code generation features at SuperAGI. IIIT Pune graduate and Smart India Hackathon 2023 winner.",
-  greeting: "Hi, I'm Moin! 👋",
+  greeting: "Hi, I'm Jarvis, Moin's AI agent 👋",
   email: "bhokaremoin@gmail.com",
   // Linked rather than kept in public/: the PDF has a phone number, and this repo is public.
   resumeUrl:

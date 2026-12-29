@@ -2,14 +2,17 @@ import {
   DirectionalLight,
   Group,
   HemisphereLight,
+  LineSegments,
   Mesh,
   type Material,
   PCFShadowMap,
   PerspectiveCamera,
+  PMREMGenerator,
   PointLight,
   Scene,
   WebGLRenderer,
 } from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 import { createCharacter } from "./character";
 import {
@@ -38,7 +41,7 @@ type SceneCallbacks = {
 };
 
 function addLights(scene: Scene) {
-  const key = new DirectionalLight("#fff4e6", 2.6);
+  const key = new DirectionalLight("#fff4e6", 2);
   key.position.set(3, 6, 5);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -52,7 +55,7 @@ function addLights(scene: Scene) {
   });
   const rim = new DirectionalLight("#8fa3ff", 1.6);
   rim.position.set(-4, 3, -4);
-  scene.add(new HemisphereLight("#ffffff", "#e6d8d8", 1.8), key, rim);
+  scene.add(new HemisphereLight("#ffffff", "#aab4e8", 0.8), key, rim);
 }
 
 /** Throws when the browser cannot create a WebGL context. */
@@ -67,6 +70,12 @@ export function createMiniatureScene(
 
   const scene = new Scene();
   addLights(scene);
+  // Metal looks black without surroundings to reflect.
+  const environmentGenerator = new PMREMGenerator(renderer);
+  const reflections = environmentGenerator.fromScene(new RoomEnvironment());
+  scene.environment = reflections.texture;
+  scene.environmentIntensity = 0.4;
+  environmentGenerator.dispose();
   const character = createCharacter();
   const workspace = createWorkspace();
   const screenLight = new PointLight("#9fb2ff", 0.35, 2);
@@ -78,7 +87,7 @@ export function createMiniatureScene(
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 30);
   camera.position.set(0, 3.1, 8);
-  camera.lookAt(-0.1, 1.1, 0);
+  camera.lookAt(-0.1, 1.04, 0);
 
   let frameRequest: number | undefined;
   let previousFrameMs: number | undefined;
@@ -116,7 +125,7 @@ export function createMiniatureScene(
       onGreetingChange(false);
     }
 
-    workspace.setProjectPieces((index) =>
+    workspace.updateHologram(secondsElapsed, (index) =>
       projectPieceSize(index, secondsTyping),
     );
     draw(greetingAmount(secondsSinceGreeting));
@@ -132,7 +141,7 @@ export function createMiniatureScene(
   const resizeObserver = new ResizeObserver(resizeToCanvas);
   resizeObserver.observe(canvas);
   canvas.addEventListener("webglcontextlost", onContextLost);
-  workspace.setProjectPieces(() => 0);
+  workspace.updateHologram(0, () => 0);
   character.pose(0, 0);
   resizeToCanvas();
 
@@ -147,7 +156,7 @@ export function createMiniatureScene(
       onGreetingChange(true);
     },
     drawStill: () => {
-      workspace.setProjectPieces(() => 1);
+      workspace.updateHologram(0, () => 1);
       draw(1);
     },
     dispose: () => {
@@ -155,10 +164,11 @@ export function createMiniatureScene(
       resizeObserver.disconnect();
       canvas.removeEventListener("webglcontextlost", onContextLost);
       scene.traverse((object) => {
-        if (!(object instanceof Mesh)) return;
+        if (!(object instanceof Mesh || object instanceof LineSegments)) return;
         object.geometry.dispose();
         (object.material as Material).dispose();
       });
+      reflections.dispose();
       renderer.dispose();
     },
   };

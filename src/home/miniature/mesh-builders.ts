@@ -17,6 +17,22 @@ export function matte(color: string, roughness = 0.75): MeshStandardMaterial {
   return new MeshStandardMaterial({ color, roughness });
 }
 
+export function metal(color: string, roughness = 0.38): MeshStandardMaterial {
+  return new MeshStandardMaterial({ color, roughness, metalness: 0.65 });
+}
+
+export function glowing(
+  color: string,
+  intensity: number,
+): MeshStandardMaterial {
+  return new MeshStandardMaterial({
+    // Black, so lights in the scene can't wash the glow out to white.
+    color: "#000000",
+    emissive: color,
+    emissiveIntensity: intensity,
+  });
+}
+
 function castingShadow<T extends Mesh>(mesh: T, position: Position): T {
   mesh.position.set(...position);
   mesh.castShadow = true;
