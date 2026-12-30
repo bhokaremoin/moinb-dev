@@ -347,6 +347,15 @@
 }
 
 /* Client-side navigation within a section: a short fade and lift, like the design demo. */
+.site-header {
+  /* Its own layer, or the full-window sky of the next page is painted over it. */
+  view-transition-name: site-header;
+}
+
+.site-footer {
+  view-transition-name: site-footer;
+}
+
 ::view-transition-old(.page-fade) {
   animation: 150ms ease-out both page-fade-out;
 }
