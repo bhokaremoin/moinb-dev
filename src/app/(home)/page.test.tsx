@@ -1,7 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import HomePage, { metadata } from "./page";
+
+// Needs WebGL and IntersectionObserver, which jsdom lacks; it has its own tests.
+vi.mock("@/home/miniature/HeroMiniature", () => ({
+  HeroMiniature: () => null,
+}));
 
 function renderHome() {
   render(<HomePage />);

@@ -28,6 +28,7 @@
     "rehype-pretty-code": "^0.14.5",
     "rehype-slug": "^6.0.0",
     "shiki": "^4.5.0",
+    "three": "^0.188.0",
     "velite": "^0.4.0"
   },
   "devDependencies": {
@@ -40,6 +41,7 @@
     "@types/node": "^24.19.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",

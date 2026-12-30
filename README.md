@@ -31,6 +31,9 @@ Browsers resolve `*.localhost` to your machine, so no `/etc/hosts` changes are n
 ## Editing content
 
 - **Profile** (name, intro, experience, email, socials): `content/site.ts`
+- **3D miniature** (home page): Jarvis, Moin's AI agent. The greeting is `greeting` in `content/site.ts`;
+  its looks are in `src/home/miniature/character.ts`, the desk in `workspace.ts`, the lab around it
+  in `laboratory.ts`, and the timing of every move in `performance-timeline.ts`, all beside it.
 - **Projects**: `content/projects/*.mdx`. Frontmatter is validated at build time; see
   `velite.config.ts` for every field. Use `<ArchitectureDiagram />` and `<MetricCards />` in the
   body to place the diagram and results; set `caseStudy: false` for archive-only entries.
