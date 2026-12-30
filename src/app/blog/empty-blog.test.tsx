@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import HomePage from "../(home)/page";
+import { LatestPosts } from "@/home/LatestPosts";
+
 import PostPage, { generateStaticParams } from "./[slug]/page";
 import BlogPage from "./page";
 
@@ -21,11 +22,9 @@ describe("before the first post is published", () => {
   });
 
   it("leaves the latest writing section off the home page", () => {
-    render(<HomePage />);
+    const { container } = render(<LatestPosts />);
 
-    expect(
-      screen.queryByRole("region", { name: "Latest writing" }),
-    ).not.toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("answers the build's stand-in slug with not found", async () => {
