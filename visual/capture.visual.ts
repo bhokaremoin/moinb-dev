@@ -31,6 +31,25 @@ async function waitForMiniature(page: Page) {
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 
+/** The background stays fixed to the window, so a full-page picture shows only its first screen. */
+async function captureEveryScreen(page: Page, pathWithoutNumber: string) {
+  const { screenCount, screenHeight } = await page.evaluate(() => ({
+    screenCount: Math.ceil(
+      document.documentElement.scrollHeight / window.innerHeight,
+    ),
+    screenHeight: window.innerHeight,
+  }));
+  for (let screen = 0; screen < screenCount; screen++) {
+    await page.evaluate(
+      (top) => window.scrollTo({ top, behavior: "instant" }),
+      screen * screenHeight,
+    );
+    // The sky and the cable catch up with the scroll position.
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${pathWithoutNumber}-${screen + 1}.png` });
+  }
+}
+
 for (const size of SCREEN_SIZES) {
   test.describe(size.name, () => {
     test.use({ viewport: { width: size.width, height: size.height } });
@@ -39,12 +58,21 @@ for (const size of SCREEN_SIZES) {
       for (const target of PAGES) {
         test(`${target.name} ${theme}`, async ({ page }) => {
           await openWithTheme(page, target, theme);
-          if (target.name === "home") await waitForMiniature(page);
+          if (target.name === "home") {
+            test.slow();
+            await waitForMiniature(page);
+          }
           await page.screenshot({
             path: `${OUTPUT_DIR}/${target.name}/${size.name}-${theme}.png`,
             fullPage: true,
             animations: "disabled",
           });
+          if (target.name === "home") {
+            await captureEveryScreen(
+              page,
+              `${OUTPUT_DIR}/home/${size.name}-${theme}-screen`,
+            );
+          }
         });
       }
 
