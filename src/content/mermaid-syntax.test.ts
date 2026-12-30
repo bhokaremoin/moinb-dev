@@ -93,22 +93,12 @@ describe("assertDrawable accepts what the renderer draws in full", () => {
       'state "Very busy" as Very',
       "[*] --> Idle",
       "Idle-->Very : start",
-      "state Group {",
-      "  One --> Two",
-      "}",
       "Very --> [*]",
     );
 
     expect(() => assertDrawable(source)).not.toThrow();
-    expect(arrowsDrawn(source)).toBe(4);
-    expectDrawn(source, [
-      "Waiting",
-      "Very busy",
-      "start",
-      "Group",
-      "One",
-      "Two",
-    ]);
+    expect(arrowsDrawn(source)).toBe(3);
+    expectDrawn(source, ["Waiting", "Very busy", "start"]);
   });
 });
 
@@ -141,7 +131,6 @@ describe("assertDrawable names the line the renderer would skip or misread", () 
   it.each([
     ["flowchart LR", "subgraph edge", "A"],
     ["sequenceDiagram", "loop daily", "A->>B: Hi"],
-    ["stateDiagram-v2", "state Group {", "A --> B"],
   ])("%s: a group that is never closed", (...source) => {
     expect(() => assertDrawable(lines(...source))).toThrow("never closed");
   });
@@ -192,6 +181,74 @@ describe("assertDrawable names the line the renderer would skip or misread", () 
 
     expect(() => assertDrawable(source)).not.toThrow();
     expect(arrowsDrawn(source)).toBe(2);
+  });
+
+  it("flowchart: repeating the same label is fine", () => {
+    const source = lines("flowchart LR", "A[Phone] --> B", "A[Phone] --> C");
+
+    expect(() => assertDrawable(source)).not.toThrow();
+    expect(arrowsDrawn(source)).toBe(2);
+  });
+
+  it("flowchart: a label repeated in an outer subgraph", () => {
+    expect(() =>
+      assertDrawable(
+        lines(
+          ...[
+            "flowchart LR",
+            "subgraph outer",
+            "subgraph inner",
+            "B[Bee]",
+            "end",
+          ],
+          ...["B[Bee] --> C", "end"],
+        ),
+      ),
+    ).toThrow("write just B here");
+  });
+
+  it("flowchart: an arrow to a whole subgraph", () => {
+    expect(() =>
+      assertDrawable(
+        lines(
+          "flowchart LR",
+          "subgraph edge [Edge]",
+          "A --> B",
+          "end",
+          "C --> edge",
+        ),
+      ),
+    ).toThrow("point the arrow at a node inside edge");
+  });
+
+  it("sequence: a block inside another, whose titles would overlap", () => {
+    expect(() =>
+      assertDrawable(
+        lines(
+          "sequenceDiagram",
+          "A->>B: hi",
+          "loop daily",
+          "alt hit",
+          "A->>B: a",
+          "end",
+          "end",
+        ),
+      ),
+    ).toThrow("blocks can't be nested");
+  });
+
+  it("state: a state that contains others, whose arrows can come loose", () => {
+    expect(() =>
+      assertDrawable(
+        lines(
+          "stateDiagram-v2",
+          "[*] --> Idle",
+          "state Recording {",
+          "Listening --> Idle",
+          "}",
+        ),
+      ),
+    ).toThrow('"state Recording {"');
   });
 
   it("flowchart: groups whose names start the same are different groups", () => {

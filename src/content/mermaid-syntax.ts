@@ -1,17 +1,20 @@
 /**
  * beautiful-mermaid silently skips what it can't read, which would publish a diagram with missing
- * arrows. These rules accept only lines it draws in full, so anything else fails the build.
+ * arrows. These rules accept only lines it draws in full, so anything else fails the build. Groups
+ * are its weak spot: states inside states and blocks inside blocks are left out on purpose.
  */
 
-type NameUse = { id: string; hasLabel: boolean };
+type NameUse = { id: string; label?: string };
 
 type LineRules = {
   /** Lines that stand on their own. */
   statements: RegExp[];
-  opensGroup: RegExp;
-  closesGroup: RegExp;
-  /** Lines allowed only inside a group. */
-  insideGroup: RegExp[];
+  groups?: {
+    opens: RegExp;
+    closes: RegExp;
+    /** Lines allowed only inside a group. */
+    inside: RegExp[];
+  };
   /** The nodes, participants or states a line names, in order. */
   namesIn: (line: string) => NameUse[];
 };
@@ -43,12 +46,10 @@ const ARROW_OR_NODE = new RegExp(
 
 const FLOWCHART: LineRules = {
   statements: [new RegExp(`^${NODE_GROUP}(?:${ARROW}${NODE_GROUP})*$`)],
-  opensGroup: /^subgraph \S.*$/,
-  closesGroup: /^end$/,
-  insideGroup: [DIRECTION],
+  groups: { opens: /^subgraph \S.*$/, closes: /^end$/, inside: [DIRECTION] },
   namesIn: (line) =>
     [...line.matchAll(ARROW_OR_NODE)].flatMap(({ groups }) =>
-      groups?.id ? [{ id: groups.id, hasLabel: Boolean(groups.label) }] : [],
+      groups?.id ? [{ id: groups.id, label: groups.label }] : [],
     ),
 };
 
@@ -59,18 +60,18 @@ const MESSAGE = /^(\w+)\s*--?(?:>>|>|\))\s*[+-]?(\w+)\s*:\s*\S.*$/;
 
 const SEQUENCE_DIAGRAM: LineRules = {
   statements: [PARTICIPANT, NOTE, MESSAGE],
-  opensGroup: /^(?:loop|alt|opt|par|critical|break)(?: .*)?$/,
-  closesGroup: /^end$/,
-  insideGroup: [/^(?:else|and)(?: .*)?$/],
+  groups: {
+    opens: /^(?:loop|alt|opt|par|critical|break)(?: .*)?$/,
+    closes: /^end$/,
+    inside: [/^(?:else|and)(?: .*)?$/],
+  },
   namesIn: (line) => {
     const participant = PARTICIPANT.exec(line);
     if (participant) {
-      return [{ id: participant[1], hasLabel: true }];
+      return [{ id: participant[1], label: line }];
     }
     const [, first, second] = MESSAGE.exec(line) ?? NOTE.exec(line) ?? [];
-    return [first, second]
-      .filter(Boolean)
-      .map((id) => ({ id, hasLabel: false }));
+    return [first, second].filter(Boolean).map((id) => ({ id }));
   },
 };
 // The renderer looks for these at the start of a line without checking where the word ends.
@@ -88,19 +89,16 @@ const STATE_DESCRIPTION = new RegExp(`^(${STATE_ID})\\s*:\\s*[^\\s:].*$`, "u");
 
 const STATE_DIAGRAM: LineRules = {
   statements: [DIRECTION, TRANSITION, STATE_ALIAS, STATE_DESCRIPTION],
-  opensGroup: /^state (?:"[^"]+" as )?[\w\p{L}]+\s*\{$/u,
-  closesGroup: /^\}$/,
-  insideGroup: [],
   namesIn: (line) => {
     const transition = TRANSITION.exec(line);
     if (transition) {
       return transition
         .slice(1, 3)
         .filter((id) => id !== "[*]")
-        .map((id) => ({ id, hasLabel: false }));
+        .map((id) => ({ id }));
     }
     const id = (STATE_ALIAS.exec(line) ?? STATE_DESCRIPTION.exec(line))?.[1];
-    return id ? [{ id, hasLabel: true }] : [];
+    return id ? [{ id, label: line }] : [];
   },
 };
 
@@ -121,12 +119,35 @@ function rulesFor(header: string): LineRules {
 }
 
 /** The renderer uses only what the first mention of a name says about it. */
-function assertLabelledFirst(names: NameUse[], seenIds: Set<string>) {
-  for (const { id, hasLabel } of names) {
-    if (hasLabel && seenIds.has(id)) {
-      throw new Error(`label ${id} where it first appears`);
+function assertLabelledFirst(
+  names: NameUse[],
+  labels: Map<string, string | undefined>,
+) {
+  for (const { id, label } of names) {
+    if (!labels.has(id)) {
+      labels.set(id, label);
+    } else if (label && labels.get(id) !== label) {
+      throw new Error(`label ${id} where it first appears, and only once`);
     }
-    seenIds.add(id);
+  }
+}
+
+function subgraphId(openingLine: string): string {
+  const name = openingLine.replace(/^subgraph /, "").trim();
+  const idBeforeLabel = /^([\w-]+)\s*\[.+\]$/.exec(name)?.[1];
+  return idBeforeLabel ?? name.replace(/\s+/g, "_").replace(/\W/g, "");
+}
+
+/** Arrows to a whole subgraph can come loose or add an empty box. */
+function assertNotSubgraphs(names: NameUse[], body: string[]) {
+  const subgraphIds = body
+    .filter((line) => FLOWCHART.groups?.opens.test(line))
+    .map(subgraphId);
+  const subgraph = names.find(({ id }) => subgraphIds.includes(id));
+  if (subgraph) {
+    throw new Error(
+      `${subgraph.id} is a subgraph; point the arrow at a node inside ${subgraph.id}`,
+    );
   }
 }
 
@@ -136,13 +157,19 @@ function assertNodesBelong(
   openGroups: number[],
   firstGroups: Map<string, number[]>,
 ) {
-  for (const { id } of names) {
+  for (const { id, label } of names) {
     const firstGroup = firstGroups.get(id) ?? [...openGroups];
     firstGroups.set(id, firstGroup);
     if (!openGroups.every((group, depth) => firstGroup[depth] === group)) {
       throw new Error(
         `declare ${id} inside its subgraph before using it elsewhere`,
       );
+    }
+    // A labelled mention joins every subgraph it appears in, which draws the node twice.
+    const isInOuterGroup =
+      openGroups.length > 0 && openGroups.length < firstGroup.length;
+    if (label && isInOuterGroup) {
+      throw new Error(`write just ${id} here; its label is already set`);
     }
   }
 }
@@ -160,7 +187,7 @@ function assertSequenceOrder(line: string, hasMessage: boolean) {
 
 function assertLinesDrawable(rules: LineRules, body: string[]) {
   const openGroups: { line: string; number: number }[] = [];
-  const seenIds = new Set<string>();
+  const labels = new Map<string, string | undefined>();
   const firstGroups = new Map<string, number[]>();
   let hasMessage = false;
 
@@ -173,23 +200,31 @@ function assertLinesDrawable(rules: LineRules, body: string[]) {
       assertSequenceOrder(line, hasMessage);
       hasMessage ||= MESSAGE.test(line);
     }
-    if (rules.opensGroup.test(line)) {
+    if (rules.groups?.opens.test(line)) {
+      if (isInGroup && rules === SEQUENCE_DIAGRAM) {
+        throw new Error(
+          "blocks can't be nested, as their titles would overlap",
+        );
+      }
       openGroups.push({ line, number: lineNumber });
       return;
     }
-    if (isInGroup && rules.closesGroup.test(line)) {
+    if (isInGroup && rules.groups?.closes.test(line)) {
       openGroups.pop();
       return;
     }
-    if (isInGroup && matches(rules.insideGroup)) {
+    if (isInGroup && matches(rules.groups?.inside ?? [])) {
       return;
     }
-    if (rules.closesGroup.test(line) || !matches(rules.statements)) {
-      throw new Error("check the arrow and put spaces around it");
+    if (rules.groups?.closes.test(line) || !matches(rules.statements)) {
+      throw new Error(
+        "this line isn't supported; if it has an arrow, check it and put spaces around it",
+      );
     }
     const names = rules.namesIn(line);
-    assertLabelledFirst(names, seenIds);
+    assertLabelledFirst(names, labels);
     if (rules === FLOWCHART) {
+      assertNotSubgraphs(names, body);
       const groupNumbers = openGroups.map((group) => group.number);
       assertNodesBelong(names, groupNumbers, firstGroups);
     }
