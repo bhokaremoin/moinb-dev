@@ -89,6 +89,8 @@ second job, on every PR and push to `main`.
 - Mermaid blocks are drawn by `beautiful-mermaid` while Velite builds (`src/content/remark-mermaid-diagrams.ts`).
   Its own `<style>` is removed: it loads Google Fonts and its colour names clash with ours, so the drawing
   is coloured by `.mermaid-diagram` in `globals.css`. Bad images and diagrams fail the strict build.
+  The renderer silently skips lines it can't read, so `mermaid-syntax.ts` rejects them first; a new diagram
+  type needs its rules there.
 - `[slug]` pages export `instant = false`: every real slug is prerendered; dev validation would
   otherwise flag awaiting `params`.
 - OG images are route handlers at `/<slug>/og.png`, not `opengraph-image` files: the file

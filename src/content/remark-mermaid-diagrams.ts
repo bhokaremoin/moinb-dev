@@ -3,6 +3,8 @@ import type { Code, Root } from "mdast";
 import type { MdxJsxFlowElement } from "mdast-util-mdx-jsx";
 import { visit } from "unist-util-visit";
 
+import { assertDrawable } from "./mermaid-syntax";
+
 const EMPTY_SUBGRAPH = /<g class="subgraph"[^>]*>\s*<rect [^>]*width="0"/;
 
 function titleOf(block: Code): string {
@@ -29,19 +31,22 @@ function prefixIds(svg: string, prefix: string): string {
     .replaceAll(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`);
 }
 
+function messageOf(cause: unknown): string {
+  return cause instanceof Error ? cause.message : String(cause);
+}
+
 function drawDiagram(source: string, title: string, position: number): string {
   let svg: string;
   try {
+    assertDrawable(source);
     svg = renderMermaidSVG(source, { transparent: true });
   } catch (cause) {
-    throw new Error(`Diagram "${title}" can't be drawn: ${String(cause)}`, {
+    throw new Error(`Diagram "${title}" can't be drawn: ${messageOf(cause)}`, {
       cause,
     });
   }
   if (EMPTY_SUBGRAPH.test(svg)) {
-    throw new Error(
-      `Diagram "${title}" has an empty subgraph; declare its nodes inside it, before using them`,
-    );
+    throw new Error(`Diagram "${title}" has an empty subgraph`);
   }
   return prefixIds(removeRendererStyles(svg), `diagram-${position}-`);
 }

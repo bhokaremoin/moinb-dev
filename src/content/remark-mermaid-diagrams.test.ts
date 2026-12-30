@@ -77,12 +77,16 @@ describe("remarkMermaidDiagrams", () => {
     );
   });
 
-  it("rejects a subgraph that would be drawn empty", () => {
-    const lateSubgraph =
-      "flowchart LR\n  A --> B\n  subgraph edge [Edge]\n    B\n  end";
-
-    expect(() => transform({ value: lateSubgraph })).toThrow(
-      "declare its nodes inside it",
+  it("rejects a diagram that would be missing a line", () => {
+    expect(() => transform({ value: "flowchart LR\n  A-->B" })).toThrow(
+      'Diagram "A request" can\'t be drawn: "A-->B"',
     );
+  });
+
+  it("rejects a subgraph that would be drawn empty", () => {
+    const emptySubgraph =
+      "flowchart LR\n  A --> B\n  subgraph edge [Edge]\n  end";
+
+    expect(() => transform({ value: emptySubgraph })).toThrow("empty subgraph");
   });
 });
