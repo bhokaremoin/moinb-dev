@@ -80,7 +80,8 @@ second job, on every PR and push to `main`.
   (`SHARED_PATHS`) in `src/routing/resolve-route.ts`. **A new file in `public/` or a new section
   route handler must be added there**, or subdomains will 404 it.
 - Tests never read `content/posts/`: `SAMPLE_POSTS=true` makes Velite build `content/sample-posts/`
-  instead. After `npm test`, `.velite/` holds the samples until the next `dev`, `build` or `content`.
+  instead. After `npm test`, `.velite/` holds the samples until the next `dev`, `build` or `content`, so
+  restart a dev server that was open during a test run.
 - The blog may be empty: `postStaticParams` returns a stand-in slug then, because Next fails the
   build when `generateStaticParams` returns nothing.
 - `[slug]` pages export `instant = false`: every real slug is prerendered; dev validation would
