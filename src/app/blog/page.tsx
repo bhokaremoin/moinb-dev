@@ -41,7 +41,11 @@ export default function BlogPage() {
   return (
     <>
       <PageIntro eyebrow="Blog" title="Writing" intro={INTRO} />
-      <PostFilters posts={listedPosts} />
+      {listedPosts.length > 0 ? (
+        <PostFilters posts={listedPosts} />
+      ) : (
+        <p className="text-muted mt-9">No posts yet.</p>
+      )}
     </>
   );
 }

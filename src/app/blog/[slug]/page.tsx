@@ -5,6 +5,7 @@ import { posts } from "#site/content";
 import { CodeBlock } from "@/blog/CodeBlock";
 import { GiscusComments } from "@/blog/GiscusComments";
 import { sortPostsByDate } from "@/blog/post-queries";
+import { postStaticParams } from "@/blog/post-static-params";
 import { TableOfContents } from "@/blog/TableOfContents";
 import { adjacentItems } from "@/content/adjacent-items";
 import { formatLongDate } from "@/content/format-date";
@@ -27,7 +28,7 @@ function Figure(props: React.ComponentProps<"figure">) {
 export const instant = false;
 
 export function generateStaticParams() {
-  return posts.map((post) => ({ slug: post.slug }));
+  return postStaticParams(posts);
 }
 
 export async function generateMetadata({

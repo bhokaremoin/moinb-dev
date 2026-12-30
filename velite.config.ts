@@ -9,6 +9,10 @@ function slugFromPath(path: string): string {
   return path.split("/").slice(1).join("/");
 }
 
+// Tests build with sample posts instead of the published ones, so publishing never breaks a test.
+const postsFolder =
+  process.env.SAMPLE_POSTS === "true" ? "sample-posts" : "posts";
+
 const projects = defineCollection({
   name: "Project",
   pattern: "projects/**/*.mdx",
@@ -42,7 +46,7 @@ const projects = defineCollection({
 
 const posts = defineCollection({
   name: "Post",
-  pattern: "posts/**/*.mdx",
+  pattern: `${postsFolder}/**/*.mdx`,
   schema: s
     .object({
       title: s.string().max(100),

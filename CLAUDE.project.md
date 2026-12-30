@@ -39,7 +39,8 @@ https://claude.ai/artifact/Lx4txZYZjSSnisU2EE9Fez. Spec and plan: `docs/superpow
 | `npm run check` | **Full test command**: format check, lint, typecheck, tests. Must pass before done. |
 | `npm run e2e` | Playwright against a production build on `*.moinb.localhost:3200` |
 | `npm run visual` | Screenshots of the major pages at 4 sizes into `visual-output/` (not run in CI) |
-| `npm run content` | Velite build (strict); `typecheck` and `test` run it first |
+| `npm run content` | Velite build (strict); `typecheck` runs it first |
+| `npm run content:samples` | The same with `content/sample-posts/` in place of `content/posts/`; `test`, `e2e` and `visual` use it |
 | `npm run build` | Production build (CI also runs this) |
 | `npm test` / `npm run test:watch` | Vitest once / in watch mode |
 | `npm run format` | Prettier write |
@@ -80,6 +81,11 @@ second job, on every PR and push to `main`.
   path must be a published slug, a section file (`SECTION_FILES`) or a shared file
   (`SHARED_PATHS`) in `src/routing/resolve-route.ts`. **A new file in `public/` or a new section
   route handler must be added there**, or subdomains will 404 it.
+- Tests never read `content/posts/`: `SAMPLE_POSTS=true` makes Velite build `content/sample-posts/`
+  instead. After `npm test`, `.velite/` holds the samples until the next `dev`, `build` or `content`, so
+  restart a dev server that was open during a test run.
+- The blog may be empty: `postStaticParams` returns a stand-in slug then, because Next fails the
+  build when `generateStaticParams` returns nothing.
 - `[slug]` pages export `instant = false`: every real slug is prerendered; dev validation would
   otherwise flag awaiting `params`.
 - OG images are route handlers at `/<slug>/og.png`, not `opengraph-image` files: the file

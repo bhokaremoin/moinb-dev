@@ -6,6 +6,10 @@ import { MoreLink } from "@/ui/MoreLink";
 import { PageSection } from "@/ui/PageSection";
 
 export function LatestPosts() {
+  if (posts.length === 0) {
+    return null;
+  }
+
   return (
     <PageSection id="latest-writing" title="Latest writing">
       <PostList
