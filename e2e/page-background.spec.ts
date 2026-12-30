@@ -1,10 +1,13 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { SCREEN_SIZES } from "../visual/targets";
 import { ROOT_URL } from "./hosts";
 
 // Software-rendered WebGL on a busy machine takes a while to start.
 const START_TIMEOUT = 25_000;
+const DARK_BRIGHTNESS = 125;
+
+type Box = { x: number; y: number; width: number; height: number };
 
 const background = (page: Page) => page.getByTestId("page-background");
 const serversSpot = (page: Page) => page.locator('[data-station="servers"]');
@@ -18,51 +21,85 @@ async function openHome(page: Page, status: "animated" | "still") {
   await expect(background(page)).toHaveCSS("opacity", "1");
 }
 
-/** Scrolls the servers station to the middle and returns the part of the window it fills. */
-async function serversArea(page: Page) {
-  await serversSpot(page).evaluate((spot) =>
-    spot.scrollIntoView({ block: "center", behavior: "instant" }),
+/** Scrolls a station to the middle and returns the part of the window it fills. */
+async function areaOf(page: Page, spot: Locator) {
+  await spot.evaluate((element) =>
+    element.scrollIntoView({ block: "center", behavior: "instant" }),
   );
-  return (await serversSpot(page).boundingBox())!;
+  await page.waitForTimeout(300);
+  return (await spot.boundingBox())!;
+}
+
+/**
+ * Which pixels are dark, as a row of 0s and 1s. By day the sky is bright, so this sees the stations
+ * (and the thin cable), and nothing that moves behind them.
+ */
+async function darkPixels(page: Page, clip: Box) {
+  const picture = (await page.screenshot({ clip })).toString("base64");
+  return page.evaluate(
+    async ({ source, darkest }) => {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext("2d")!;
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, image.height);
+      let pixels = "";
+      for (let at = 0; at < data.length; at += 4) {
+        const brightness = (data[at] + data[at + 1] + data[at + 2]) / 3;
+        pixels += brightness < darkest ? "1" : "0";
+      }
+      return pixels;
+    },
+    { source: `data:image/png;base64,${picture}`, darkest: DARK_BRIGHTNESS },
+  );
 }
 
 test("the stations keep moving", async ({ page }) => {
   test.slow();
+  await page.emulateMedia({ colorScheme: "light" });
   await openHome(page, "animated");
-  const clip = await serversArea(page);
+  const { x, y, width, height } = await areaOf(page, serversSpot(page));
+  // The cable, whose light moves too, reaches the station on its left side.
+  const clip = { x: x + width / 2, y, width: width / 2, height };
 
-  const firstFrame = await page.screenshot({ clip });
+  const firstFrame = await darkPixels(page, clip);
+  expect(firstFrame).toContain("1");
   await expect
-    .poll(async () => (await page.screenshot({ clip })).equals(firstFrame), {
+    .poll(async () => (await darkPixels(page, clip)) === firstFrame, {
       timeout: START_TIMEOUT,
     })
     .toBe(false);
 });
 
-test("visitors who prefer reduced motion get still stations", async ({
+test("visitors who prefer reduced motion get every station, standing still", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await openHome(page, "still");
-  const clip = await serversArea(page);
-  await page.waitForTimeout(300);
 
-  const firstFrame = await page.screenshot({ clip });
-  await page.waitForTimeout(500);
-  expect((await page.screenshot({ clip })).equals(firstFrame)).toBe(true);
+  for (const spot of await page.locator("[data-station]").all()) {
+    const station = await spot.getAttribute("data-station");
+    const clip = await areaOf(page, spot);
+    const pixels = await darkPixels(page, clip);
+    const darkShare = pixels.replaceAll("0", "").length / pixels.length;
+    expect(darkShare, `${station} is drawn`).toBeGreaterThan(0.05);
 
-  await background(page).evaluate((canvas) => {
-    canvas.style.visibility = "hidden";
-  });
-  expect((await page.screenshot({ clip })).equals(firstFrame)).toBe(false);
+    const firstFrame = await page.screenshot({ clip });
+    await page.waitForTimeout(300);
+    const nextFrame = await page.screenshot({ clip });
+    expect(nextFrame.equals(firstFrame), `${station} is still`).toBe(true);
+  }
 });
 
 test("the still sky follows a theme change", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
   await openHome(page, "still");
   // Nothing but the drawing may change inside the spot.
-  const clip = await serversArea(page);
-  await page.waitForTimeout(300);
+  const clip = await areaOf(page, serversSpot(page));
   const night = await page.screenshot({ clip });
 
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
