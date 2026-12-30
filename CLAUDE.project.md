@@ -95,6 +95,10 @@ second job, on every PR and push to `main`.
   components during render; compiled MDX has no hooks).
 - Vitest runs with `NEXT_PUBLIC_ROOT_DOMAIN=moinb.dev` on a jsdom URL of `https://moinb.dev/`, so
   component tests assert production URLs and cookies.
+- The home page's 3D background draws into empty `StationSpot` divs in the page and measures them on every
+  resize or reflow. To move or resize a station, change its spot's classes, never the scene.
+- `src/home/background/station-kinds.ts` is imported by `velite.config.ts`, so it must not import three.js or use
+  the `@/` alias.
 - `src/home/miniature/miniature-scene.ts` and `src/home/background/background-scene.ts` must only be
   loaded with `import()` (as `HeroMiniature` and `PageBackground` do):
   a static import puts three.js (about 140 KB compressed) into the home page's first load.

@@ -7,8 +7,8 @@ import type { BackgroundScene } from "./background-scene";
 type Status = "loading" | "animated" | "still" | "unavailable";
 
 /**
- * Large, dimmed 3D objects behind the home page that move as the visitor scrolls: a graphics card
- * beside the experience and a rocket launch above the contact box.
+ * The place the home page is in: a sky above a planet, with a cable that runs from Jarvis's lab
+ * past the `StationSpot`s of the page. Until it is drawn, or without WebGL, a plain sky shows.
  */
 export function PageBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -16,17 +16,15 @@ export function PageBackground() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const experience = document.getElementById("about");
-    const contact = document.getElementById("contact");
-    if (!canvas || !experience || !contact) return;
+    const cableStart =
+      document.querySelector<HTMLElement>("[data-cable-start]");
+    if (!canvas || !cableStart) return;
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
     let scene: BackgroundScene | null = null;
     let isUnmounted = false;
-    let hasStartedLoading = false;
-    const sectionsOnScreen = new Set<Element>();
 
     function drawStill() {
       scene?.drawStill();
@@ -38,28 +36,25 @@ export function PageBackground() {
       setStatus("unavailable");
     }
 
-    function playWhileOnScreen() {
-      if (prefersReducedMotion) return;
-      if (sectionsOnScreen.size > 0) scene?.play();
-      else scene?.pause();
-    }
-
-    async function loadScene(
-      target: HTMLCanvasElement,
-      sections: { experience: HTMLElement; contact: HTMLElement },
-    ) {
+    async function loadScene(target: HTMLCanvasElement, start: HTMLElement) {
       try {
         const { createBackgroundScene } = await import("./background-scene");
         if (isUnmounted) return;
-        scene = createBackgroundScene(target, sections, giveUp);
+        const stationSpots = [
+          ...document.querySelectorAll<HTMLElement>("[data-station]"),
+        ];
+        scene = createBackgroundScene(
+          target,
+          { cableStart: start, stationSpots },
+          giveUp,
+        );
         if (prefersReducedMotion) {
           drawStill();
           window.addEventListener("scroll", drawStill, { passive: true });
-          window.addEventListener("resize", drawStill);
           setStatus("still");
           return;
         }
-        playWhileOnScreen();
+        scene.play();
         setStatus("animated");
       } catch (error) {
         // The background is decoration: the page is complete without it.
@@ -68,47 +63,31 @@ export function PageBackground() {
       }
     }
 
-    const visibilityObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) sectionsOnScreen.add(entry.target);
-          else sectionsOnScreen.delete(entry.target);
-        }
-        if (sectionsOnScreen.size > 0 && !hasStartedLoading) {
-          hasStartedLoading = true;
-          void loadScene(canvas, { experience, contact });
-        }
-        playWhileOnScreen();
-      },
-      // The rocket stands above the contact box, so it is in view before the box is.
-      { rootMargin: "50% 0px" },
-    );
-    visibilityObserver.observe(experience);
-    visibilityObserver.observe(contact);
+    void loadScene(canvas, cableStart);
 
     return () => {
       isUnmounted = true;
-      visibilityObserver.disconnect();
       window.removeEventListener("scroll", drawStill);
-      window.removeEventListener("resize", drawStill);
       scene?.dispose();
       scene = null;
     };
   }, []);
 
-  if (status === "unavailable") return null;
-
   return (
-    <canvas
-      ref={canvasRef}
+    <div
       aria-hidden="true"
-      data-testid="page-background"
-      data-status={status}
-      className={`pointer-events-none fixed inset-0 -z-10 h-lvh w-full transition-opacity duration-700 ${
-        status === "loading"
-          ? "opacity-0"
-          : "opacity-(--background-objects-opacity)"
-      }`}
-    />
+      className="plain-sky pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh"
+    >
+      {status !== "unavailable" && (
+        <canvas
+          ref={canvasRef}
+          data-testid="page-background"
+          data-status={status}
+          className={`size-full transition-opacity duration-700 ${
+            status === "loading" ? "opacity-0" : "opacity-100"
+          }`}
+        />
+      )}
+    </div>
   );
 }

@@ -9,17 +9,17 @@ if they change there, change them here.
 
 | Token           | Light     | Dark      | Used for                       |
 | --------------- | --------- | --------- | ------------------------------ |
-| `--bg`          | `#f7f8fa` | `#0f1115` | page background                |
-| `--surface`     | `#ffffff` | `#161920` | cards, palette, raised areas   |
-| `--fg`          | `#14161c` | `#e8eaf0` | body text, headings            |
-| `--muted`       | `#5d6472` | `#949bab` | secondary text, nav links      |
-| `--line`        | `#e3e6ec` | `#262a33` | borders, dividers              |
-| `--accent`      | `#2b47c9` | `#8fa3ff` | links, focus rings, active nav |
-| `--accent-soft` | `#e8ecfb` | `#1c2340` | tag and highlight backgrounds  |
-| `--code-bg`     | `#f0f2f6` | `#1a1d25` | code blocks                    |
+| `--bg`          | `#e4ecf8` | `#070b1a` | page background                |
+| `--surface`     | `#ffffff` | `#111938` | cards, palette, raised areas   |
+| `--fg`          | `#101733` | `#ebeffa` | body text, headings            |
+| `--muted`       | `#465070` | `#a9b3cf` | secondary text, nav links      |
+| `--line`        | `#c5d1ea` | `#273261` | borders, dividers              |
+| `--accent`      | `#2743c4` | `#9db0ff` | links, focus rings, active nav |
+| `--accent-soft` | `#d6e0f8` | `#182350` | tag and highlight backgrounds  |
+| `--code-bg`     | `#f1f5fc` | `#0c1230` | code blocks                    |
 
 - Does every colour on the page come from this table (no stray greys, pure black or pure white)?
-  The hero miniature and the 3D objects in the background are illustrations with their own colours.
+  The hero miniature, the sky and the stations are illustrations with their own colours.
 - Is the accent used only for links, focus rings, the active nav item and small highlights?
 - Is all text clearly readable against its background (WCAG AA: 4.5:1 body, 3:1 large text)?
 
@@ -57,7 +57,8 @@ if they change there, change them here.
 
 - **home:** name, role and the call to action are visible without scrolling on a laptop.
   The miniature is not cut off, and its speech bubble does not cover its face.
-  The background objects stay dimmed behind the content and never make text hard to read.
+  Every job and featured project has its own station, joined by the cable; stations never touch text.
+  Text stays easy to read over the sky and the planet, by day and by night.
 - **now / uses:** easy to scan; the page heading says what the page is.
 - **projects:** each project's name, one-line summary and stack are scannable side by side.
 - **case-study:** the title, summary and key facts come before the long text.

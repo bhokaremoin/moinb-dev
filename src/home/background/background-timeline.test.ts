@@ -3,31 +3,31 @@ import { describe, expect, it } from "vitest";
 import {
   LAUNCH_CYCLE_SECONDS,
   launchAt,
-  scrollProgress,
-  sectionPresence,
+  planetAt,
 } from "./background-timeline";
 
-const WINDOW_HEIGHT = 800;
+describe("planetAt", () => {
+  it("shows the planet's edge at the foot of the first screen", () => {
+    const { horizon, sunrise } = planetAt(0, true);
 
-describe("sectionPresence", () => {
-  it("keeps an object away until its section comes into the window", () => {
-    expect(sectionPresence(900, WINDOW_HEIGHT)).toBe(0);
+    expect(horizon).toBeGreaterThan(0);
+    expect(horizon).toBeLessThan(0.2);
+    expect(sunrise).toBeLessThan(0.2);
   });
 
-  it("shows it fully while the section is in the middle of the window", () => {
-    expect(sectionPresence(400, WINDOW_HEIGHT)).toBe(1);
+  it("keeps the planet out of sight behind the long text in the middle", () => {
+    for (const progress of [0.25, 0.5, 0.7]) {
+      expect(planetAt(progress, true).horizon).toBeLessThan(0);
+      expect(planetAt(progress, false).horizon).toBeLessThan(0);
+    }
   });
 
-  it("takes it away again when the section has scrolled past", () => {
-    expect(sectionPresence(-250, WINDOW_HEIGHT)).toBe(0);
-  });
-});
-
-describe("scrollProgress", () => {
-  it("goes from 0 to 1 as the section moves up through the window", () => {
-    expect(scrollProgress(1000, WINDOW_HEIGHT)).toBe(0);
-    expect(scrollProgress(400, WINDOW_HEIGHT)).toBe(0.5);
-    expect(scrollProgress(-100, WINDOW_HEIGHT)).toBe(1);
+  it("rises with the sun at the end of the page", () => {
+    expect(planetAt(1, true)).toEqual({
+      horizon: 0.5,
+      radius: 2.6,
+      sunrise: 1,
+    });
   });
 });
 

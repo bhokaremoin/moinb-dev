@@ -34,8 +34,8 @@ describe("sortProjectsByDate", () => {
 });
 
 describe("featuredProjects", () => {
-  it("returns at most three featured projects, newest first", () => {
-    const projects = [1, 2, 3, 4].map((n) =>
+  it("returns at most five featured projects, newest first", () => {
+    const projects = [1, 2, 3, 4, 5, 6].map((n) =>
       project({
         slug: `p${n}`,
         featured: true,
@@ -44,6 +44,8 @@ describe("featuredProjects", () => {
     );
 
     expect(featuredProjects(projects).map((p) => p.slug)).toEqual([
+      "p6",
+      "p5",
       "p4",
       "p3",
       "p2",

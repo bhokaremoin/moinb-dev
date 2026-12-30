@@ -4,6 +4,8 @@ import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import { defineCollection, defineConfig, s } from "velite";
 
+import { STATION_KINDS } from "./src/home/background/station-kinds";
+
 /** `projects/ledgerly` → `ledgerly`: slugs are public paths within their section. */
 function slugFromPath(path: string): string {
   return path.split("/").slice(1).join("/");
@@ -31,6 +33,8 @@ const projects = defineCollection({
       repoUrl: s.string().url().optional(),
       featured: s.boolean().default(false),
       caseStudy: s.boolean().default(true),
+      // The small 3D scene beside the project on the home page.
+      station: s.enum(STATION_KINDS).default("website"),
       metrics: s
         .array(s.object({ value: s.string(), label: s.string() }))
         .default([]),

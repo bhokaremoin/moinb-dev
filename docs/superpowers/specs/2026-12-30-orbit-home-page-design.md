@@ -2,7 +2,9 @@
 
 Date: 2026-12-30. Replaces the first 3D background on `feat/page-background` (a graphics card and a
 rocket pinned to two sections).
-Prototype: https://claude.ai/artifact/4MRbffJQmGkpfFJ6rS2Hxd. Status: awaiting Moin's review.
+Prototype: https://claude.ai/artifact/4MRbffJQmGkpfFJ6rS2Hxd. Status: approved on 2026-12-30
+with three additions: a station for each featured project (four to five of them), a palette check, and Jarvis
+working inside a space station instead of on a floating floor.
 
 ## Why
 
@@ -18,7 +20,7 @@ feel like one thing. The page's appearance may change to get there; its text may
 3. One idea joins it all: Jarvis builds in a lab in orbit, and the work travels down a cable to launch.
 4. Scrolling stays smooth and text stays easy to read, on laptop and phone, in both themes.
 
-Non-goals: changing the text, Jarvis or the hero animation; sound; a loading screen; taking over the
+Non-goals: changing the text, Jarvis or the hero's story; sound; a loading screen; taking over the
 scroll wheel; 3D on the other pages; the Jarvis chat.
 
 Anti-goals: neon everywhere, big objects, anything that competes with the text.
@@ -52,28 +54,36 @@ shows at the foot of the hero, sinks away while you read, and rises behind Conta
 **Cable.** Starts under Jarvis's lab, passes every stop and ends at the rocket. It lights up to the
 visitor's reading position; pulses and small pods travel along it.
 
-**Stops.** Small eight-sided platforms, the same shape as Jarvis's floor:
+**Jarvis's lab** is a space station: the lab's floor, desk and equipment stay, with walls, a roof with solar
+panels, docked modules, a solar wing and an underside round them. The front is cut away so visitors look in.
 
-| Section            | Stop                                                        | Width on laptop |
-| ------------------ | ----------------------------------------------------------- | --------------- |
-| BrowserStack       | holographic browser windows being compared (visual testing) | 130px           |
-| SuperAGI, engineer | server racks                                                | 130px           |
-| SuperAGI, intern   | a graphics card opening up                                  | 130px           |
-| Featured projects  | a junction with cars and signals, in the empty grid cell    | 240px           |
-| Latest writing     | a language model passing signals through its layers         | 210px           |
-| Contact            | the rocket, launching after about 3 seconds in view         | 150px           |
+**Stops.** Small eight-sided platforms, the same shape as Jarvis's floor. The page keeps an empty spot for each
+one (`StationSpot`), and the scene measures those spots and draws into them. That is what keeps stations off the
+text at every size, and why a new project needs only a `station` line in its file.
 
-On phones and tablets there is one small stop beside each section heading, the cable runs along the right
-edge, and the rocket stands above the contact box.
+| Beside                          | Station           | Shows                                                    |
+| ------------------------------- | ----------------- | -------------------------------------------------------- |
+| BrowserStack                    | `visual-testing`  | copies of a web page being compared                      |
+| SuperAGI, engineer              | `servers`         | server racks whose lights follow the work                |
+| SuperAGI, intern                | `graphics-card`   | a graphics card opening up                               |
+| DevUtility                      | `clipboard`       | keys that each bring a copied card out of the pile       |
+| AskGPT                          | `video-questions` | a video, its sound, then a question and its answer       |
+| Adaptive Traffic Signal         | `traffic`         | a junction whose signals let one road go, then the other |
+| A project without its own scene | `website`         | a web page building itself                               |
+| Latest writing                  | `language-model`  | signals passing through the layers of a model            |
+| Contact                         | `launch`          | the rocket, launching after about 3 seconds in view      |
+
+Featured projects are rows with the card and the station on alternating sides, so the cable winds between them.
+On phones the station stands above its card, and the cable runs outside the right edge past long text.
 
 **Depth.** 100px = 1 unit at depth 0. The camera moves with the scroll position, so depth 0 scrolls exactly with
-the text and deeper things (stars, satellites) lag. The pointer shifts the camera a little; a skewed
+the text and the stars behind it lag. The pointer shifts the camera a little; a skewed
 projection keeps depth 0 still, so alignment holds.
 
 **Page appearance.** Same text and order. Changes: night and day colours, larger section headings in the
 display font instead of small capitals, more space between sections, translucent cards and menu, hero
-fills the first screen, a wider gutter between project cards for the cable, a narrower contact box
-beside the rocket.
+fills the first screen, featured projects one per row beside their stations, a narrower
+contact box beside the rocket.
 
 **Themes.** Dark is night, light is the same place by day. The toggle fades between them.
 
@@ -83,6 +93,9 @@ beside the rocket.
 | `--fg`     | `#ebeffa` | `#101733` |
 | `--muted`  | `#a9b3cf` | `#465070` |
 | `--accent` | `#9db0ff` | `#2743c4` |
+
+All colours are in `docs/design/visual-checklist.md`. The lowest text contrast against any flat colour in the
+palette is 5.5:1 (AA asks for 4.5:1).
 
 ## Limits and fallbacks
 
@@ -96,17 +109,7 @@ beside the rocket.
   the footer.
 - Two canvases run on the first screen (Jarvis and the world). Pause Jarvis once off screen, as today.
 
-## Left to the builder
+## Decided
 
-- The prototype is throwaway. Rebuild it in `src/home/background/` in small files with tests, keeping
-  `scene-kit/`, the graphics card and the rocket, and removing the old placement code.
-- Make the launch pad eight-sided like the other stops, and the smoke softer.
-- Other pages take the new colours only, checked with `visual-review`.
-- The existing e2e tests for the background keep their meaning: moves, still for reduced motion, complete
-  without WebGL. Add: every stop stays aligned with its row, and no stop overlaps text, at four sizes.
-
-## Decisions for Moin
-
-1. Is this the right world?
-2. First visit: follow the visitor's system theme (recommended, as today) or always open at night?
-3. Strength: stops, stars and cable as in the prototype, or calmer?
+- First visit follows the visitor's system theme, as before.
+- Other pages take the new colours only.

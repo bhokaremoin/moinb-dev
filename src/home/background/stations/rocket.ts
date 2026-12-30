@@ -9,7 +9,7 @@ import {
   Vector3,
 } from "three";
 
-import { mergeMeshes } from "../scene-kit/merge-meshes";
+import { mergeMeshes } from "../../scene-kit/merge-meshes";
 import {
   ball,
   cylinder,
@@ -20,8 +20,8 @@ import {
   roundedBox,
   showAtSize,
   stretchBetween,
-} from "../scene-kit/mesh-builders";
-import type { Launch } from "./background-timeline";
+} from "../../scene-kit/mesh-builders";
+import type { Launch } from "../background-timeline";
 
 const COLORS = {
   body: "#aeb8d0",
@@ -128,7 +128,6 @@ function createTower(): Group {
     [-half, half],
   ];
   group.add(
-    cylinder(0.95, 0.1, steel, [0, 0.05, 0]),
     cylinder(0.5, PAD_TOP, metal(COLORS.body, 0.4), [0, PAD_TOP / 2, 0]),
   );
   const levels = 7;
@@ -159,6 +158,11 @@ function createTower(): Group {
 
 function createSmoke() {
   const material = matte(COLORS.smoke, 1);
+  Object.assign(material, {
+    transparent: true,
+    opacity: 0.28,
+    depthWrite: false,
+  });
   const puffs = Array.from({ length: SMOKE_PUFFS }, () => {
     const puff = new Group();
     puff.add(ball([1, 0.8, 1], material, [0, 0, 0]));

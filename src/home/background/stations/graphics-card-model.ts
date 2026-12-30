@@ -8,13 +8,13 @@ import {
   TorusGeometry,
 } from "three";
 
-import { mergeMeshes } from "../scene-kit/merge-meshes";
+import { mergeMeshes } from "../../scene-kit/merge-meshes";
 import {
   cylinder,
   glowing,
   metal,
   roundedBox,
-} from "../scene-kit/mesh-builders";
+} from "../../scene-kit/mesh-builders";
 
 const LENGTH = 3.2;
 const DEPTH = 1.3;

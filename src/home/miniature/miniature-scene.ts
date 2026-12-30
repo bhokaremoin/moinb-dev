@@ -21,6 +21,7 @@ import {
   performanceAt,
   workRoutineAt,
 } from "./performance-timeline";
+import { createStationHull } from "./station-hull";
 import { createWorkspace, HOLOGRAM_SPOT } from "./workspace";
 
 const MAX_PIXEL_RATIO = 2;
@@ -34,6 +35,11 @@ const HOLOGRAM_DIRECTION = Math.atan2(
 );
 // When all the code is typed and both holographic windows are out.
 const STILL_SECONDS_TYPING = 5.95;
+
+const CAMERA = { height: 2.69, distance: 10.5, aimsAt: 0.86, fieldOfView: 28 };
+/** Half the width to fit in the picture: the whole station, or on phones only the lab. */
+const STATION_REACH = { whole: 3.3, lab: 2.15 };
+const PHONE_WIDTH = 640;
 
 export type MiniatureScene = {
   play: () => void;
@@ -89,20 +95,20 @@ export function createMiniatureScene(
   addLights(scene);
   const removeReflections = addReflections(scene, renderer);
   const character = createCharacter();
+  const hull = createStationHull();
   const laboratory = createLaboratory();
   const workspace = createWorkspace();
   workspace.workstation.rotation.y = DESK_DIRECTION;
   workspace.workstation.position.copy(WORKING_SPOT);
   scene.add(
+    hull.group,
     laboratory.group,
     character.group,
     workspace.surroundings,
     workspace.workstation,
   );
 
-  const camera = new PerspectiveCamera(28, 1, 0.1, 30);
-  camera.position.set(0, 3.4, 8.6);
-  camera.lookAt(0, 1.17, 0);
+  const camera = new PerspectiveCamera(CAMERA.fieldOfView, 1, 0.1, 40);
 
   let secondsElapsed = 0;
   let secondsTyping = 0;
@@ -123,6 +129,7 @@ export function createMiniatureScene(
       HOLOGRAM_DIRECTION,
       routine.shaping,
     );
+    hull.update(secondsElapsed);
     laboratory.update(secondsElapsed, deskArrival);
     workspace.update({
       seconds: secondsElapsed,
@@ -150,6 +157,17 @@ export function createMiniatureScene(
     if (clientWidth === 0 || clientHeight === 0) return;
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
+    const reach =
+      clientWidth < PHONE_WIDTH ? STATION_REACH.lab : STATION_REACH.whole;
+    const halfAngle = MathUtils.degToRad(CAMERA.fieldOfView / 2);
+    const distanceToFit = reach / Math.tan(halfAngle) / camera.aspect;
+    const zoomedOut = Math.max(distanceToFit / CAMERA.distance, 1);
+    camera.position.set(
+      0,
+      CAMERA.aimsAt + CAMERA.height * zoomedOut,
+      CAMERA.distance * zoomedOut,
+    );
+    camera.lookAt(0, CAMERA.aimsAt, 0);
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
   }

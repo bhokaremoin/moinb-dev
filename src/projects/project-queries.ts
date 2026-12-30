@@ -14,7 +14,7 @@ export type ProjectLink =
   | { kind: "case-study"; path: string; label: string }
   | { kind: "external"; href: string; label: string };
 
-const FEATURED_LIMIT = 3;
+const FEATURED_LIMIT = 5;
 
 export function sortProjectsByDate<T extends ProjectSummary>(
   projects: T[],

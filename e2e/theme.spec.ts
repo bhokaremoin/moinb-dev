@@ -50,5 +50,5 @@ test("without a saved theme the system preference is used", async ({
   const background = await page.evaluate(
     () => getComputedStyle(document.body).backgroundColor,
   );
-  expect(background).toBe("rgb(15, 17, 21)");
+  expect(background).toBe("rgb(7, 11, 26)");
 });

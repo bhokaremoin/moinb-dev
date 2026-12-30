@@ -13,7 +13,7 @@ export function SiteNav({ section }: { section: Section | undefined }) {
     target === section ? ("page" as const) : undefined;
 
   return (
-    <header className="border-line bg-background sticky top-0 z-10 border-b">
+    <header className="border-line bg-background/70 sticky top-0 z-10 border-b backdrop-blur-lg">
       <nav
         aria-label="Main"
         className="page-column flex items-center gap-[18px] py-1.5"

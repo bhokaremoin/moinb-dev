@@ -1,8 +1,10 @@
 import {
+  InstancedMesh,
   LineSegments,
   type Material,
   Mesh,
   PMREMGenerator,
+  Points,
   type Scene,
   type WebGLRenderer,
 } from "three";
@@ -25,7 +27,12 @@ export function addReflections(
 
 export function disposeMeshes(scene: Scene): void {
   scene.traverse((object) => {
-    if (!(object instanceof Mesh || object instanceof LineSegments)) return;
+    if (object instanceof InstancedMesh) object.dispose();
+    const isDrawn =
+      object instanceof Mesh ||
+      object instanceof LineSegments ||
+      object instanceof Points;
+    if (!isDrawn) return;
     object.geometry.dispose();
     (object.material as Material).dispose();
   });

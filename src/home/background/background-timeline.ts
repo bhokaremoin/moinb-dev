@@ -24,27 +24,48 @@ function easeInOut(progress: number): number {
   return clamped * clamped * (3 - 2 * clamped);
 }
 
-/**
- * How far (0 to 1) an object has drifted in from the side. It is all the way in while the middle
- * of its section is well inside the window, and gone before the section leaves.
- */
-export function sectionPresence(
-  sectionMiddle: number,
-  windowHeight: number,
-): number {
-  const share = sectionMiddle / windowHeight;
-  return Math.min(
-    easeInOut((1 - share) / 0.35),
-    easeInOut((share + 0.25) / 0.3),
+/** Where a value is between keyframes of `[progress, value]`, easing in and out of each one. */
+function valueAt(progress: number, keyframes: [number, number][]): number {
+  const next = keyframes.findIndex(([at]) => progress <= at);
+  if (next === 0) return keyframes[0][1];
+  if (next === -1) return keyframes[keyframes.length - 1][1];
+  const [startsAt, from] = keyframes[next - 1];
+  const [endsAt, to] = keyframes[next];
+  return (
+    from + (to - from) * easeInOut((progress - startsAt) / (endsAt - startsAt))
   );
 }
 
-/** How far (0 to 1) a section has travelled up through the window. */
-export function scrollProgress(
-  sectionMiddle: number,
-  windowHeight: number,
-): number {
-  return clampShare(1 - sectionMiddle / windowHeight);
+export type Planet = {
+  /** Height of the planet's edge in the window: 0 is the bottom, 1 the top. */
+  horizon: number;
+  /** Radius, in window heights. */
+  radius: number;
+  /** 0 at night, 1 at sunrise. */
+  sunrise: number;
+};
+
+/**
+ * The planet's edge shows below the hero, sinks out of sight while the visitor reads, and rises
+ * with the sun behind the contact section. `progress` is how far down the page they are (0 to 1).
+ */
+export function planetAt(progress: number, isWide: boolean): Planet {
+  return {
+    horizon: valueAt(progress, [
+      [0, isWide ? 0.13 : 0.06],
+      [0.22, -0.12],
+      [0.72, -0.16],
+      [1, isWide ? 0.5 : 0.46],
+    ]),
+    radius: valueAt(progress, [
+      [0.7, 2.1],
+      [1, isWide ? 2.6 : 1.7],
+    ]),
+    sunrise: valueAt(progress, [
+      [0.7, 0.1],
+      [1, 1],
+    ]),
+  };
 }
 
 /** A rocket waits, climbs out of sight, and is replaced by the next one. */
