@@ -54,8 +54,9 @@ shows at the foot of the hero, sinks away while you read, and rises behind Conta
 **Cable.** Starts under Jarvis's lab, passes every stop and ends at the rocket. It lights up to the
 visitor's reading position; pulses and small pods travel along it.
 
-**Jarvis's lab** is a space station: the lab's floor, desk and equipment stay, with walls, a roof with solar
-panels, docked modules, a solar wing and an underside round them. The front is cut away so visitors look in.
+**Jarvis's lab** is a space station: the lab's floor, desk and equipment stay, under a domed roof with an antenna,
+between two docked modules. A beam behind the roof carries eight large solar panels, four on each side, that turn
+slowly together. The front is cut away so visitors look in, and the camera fits the whole station at every size.
 
 **Stops.** Small eight-sided platforms, the same shape as Jarvis's floor. The page keeps an empty spot for each
 one (`StationSpot`), and the scene measures those spots and draws into them. That is what keeps stations off the

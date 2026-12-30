@@ -36,7 +36,7 @@ export function Hero() {
         <span
           data-cable-start
           aria-hidden="true"
-          className="absolute bottom-[15%] left-1/2"
+          className="absolute bottom-[11%] left-1/2"
         />
       </div>
     </div>

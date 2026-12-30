@@ -88,11 +88,11 @@ export function HeroMiniature({ greeting }: { greeting: string }) {
   return (
     <div
       data-status={status}
-      className="relative isolate mx-[calc(50%-50vw)] h-[400px] sm:mx-0 sm:h-[480px] lg:-mx-[clamp(0px,50vw_-_560px,120px)] lg:h-[570px]"
+      className="relative isolate mx-[calc(50%-50vw)] h-[390px] sm:mx-0 sm:h-[560px] lg:-mx-[clamp(0px,50vw_-_560px,120px)] lg:h-[clamp(520px,100svh_-_150px,660px)]"
     >
       <p
         aria-hidden="true"
-        className={`bg-surface border-line absolute top-2 left-1/2 z-10 -translate-x-1/2 rounded-2xl rounded-br-sm border px-4 py-2 text-[0.95rem] font-medium whitespace-nowrap shadow-sm transition duration-300 ${
+        className={`bg-surface border-line absolute top-[17%] left-1/2 z-10 -translate-x-1/2 rounded-2xl rounded-br-sm border px-4 py-2 text-[0.95rem] font-medium whitespace-nowrap shadow-sm transition duration-300 ${
           isGreeting ? "opacity-100" : "translate-y-2 opacity-0"
         }`}
       >

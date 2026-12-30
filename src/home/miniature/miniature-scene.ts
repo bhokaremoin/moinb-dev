@@ -36,9 +36,9 @@ const HOLOGRAM_DIRECTION = Math.atan2(
 // When all the code is typed and both holographic windows are out.
 const STILL_SECONDS_TYPING = 5.95;
 
-const CAMERA = { height: 2.69, distance: 10.5, aimsAt: 0.86, fieldOfView: 28 };
-/** Half the width to fit in the picture: the whole station, or on phones only the lab. */
-const STATION_REACH = { whole: 3.3, lab: 2.15 };
+const CAMERA = { aimsAt: 1.6, tilt: 0.256, fieldOfView: 28 };
+/** Half the size that must fit in the picture. Phones crop the ends of the station's sides. */
+const STATION_REACH = { width: 3.6, phoneWidth: 2.95, height: 2.8 };
 const PHONE_WIDTH = 640;
 
 export type MiniatureScene = {
@@ -157,16 +157,17 @@ export function createMiniatureScene(
     if (clientWidth === 0 || clientHeight === 0) return;
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
-    const reach =
-      clientWidth < PHONE_WIDTH ? STATION_REACH.lab : STATION_REACH.whole;
-    const halfAngle = MathUtils.degToRad(CAMERA.fieldOfView / 2);
-    const distanceToFit = reach / Math.tan(halfAngle) / camera.aspect;
-    const zoomedOut = Math.max(distanceToFit / CAMERA.distance, 1);
-    camera.position.set(
-      0,
-      CAMERA.aimsAt + CAMERA.height * zoomedOut,
-      CAMERA.distance * zoomedOut,
+    const halfWidth =
+      clientWidth < PHONE_WIDTH
+        ? STATION_REACH.phoneWidth
+        : STATION_REACH.width;
+    const halfHeight = Math.max(
+      halfWidth / camera.aspect,
+      STATION_REACH.height,
     );
+    const distance =
+      halfHeight / Math.tan(MathUtils.degToRad(CAMERA.fieldOfView / 2));
+    camera.position.set(0, CAMERA.aimsAt + CAMERA.tilt * distance, distance);
     camera.lookAt(0, CAMERA.aimsAt, 0);
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
