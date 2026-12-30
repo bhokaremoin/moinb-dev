@@ -15,6 +15,7 @@ import {
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 import { createCharacter } from "./character";
+import { restAfterFrame } from "./frame-pacing";
 import { createLaboratory } from "./laboratory";
 import {
   type GreetingKind,
@@ -36,7 +37,7 @@ const HOLOGRAM_DIRECTION = Math.atan2(
 );
 // Browsers pause animation frames in hidden tabs; without a cap the next frame would jump ahead.
 // It is long enough for slow devices, which draw few frames, to keep the right pace.
-const MAX_FRAME_SECONDS = 0.25;
+const MAX_FRAME_SECONDS = 0.5;
 // When all the code is typed and both holographic windows are out.
 const STILL_SECONDS_TYPING = 5.95;
 
@@ -54,6 +55,15 @@ type SceneCallbacks = {
   onGreetingChange: (isGreeting: boolean) => void;
   onContextLost: () => void;
 };
+
+/** Without a usable graphics card the browser draws WebGL on the processor, many times slower. */
+function drawsWithoutGraphicsCard(): boolean {
+  const context = document
+    .createElement("canvas")
+    .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+  context?.getExtension("WEBGL_lose_context")?.loseContext();
+  return context === null;
+}
 
 function addLights(scene: Scene) {
   const key = new DirectionalLight("#fff4e6", 2);
@@ -78,9 +88,16 @@ export function createMiniatureScene(
   canvas: HTMLCanvasElement,
   { onGreetingChange, onContextLost }: SceneCallbacks,
 ): MiniatureScene {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
-  renderer.shadowMap.enabled = true;
+  const isSimplified = drawsWithoutGraphicsCard();
+  const renderer = new WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: !isSimplified,
+  });
+  renderer.setPixelRatio(
+    isSimplified ? 1 : Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO),
+  );
+  renderer.shadowMap.enabled = !isSimplified;
   renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
@@ -108,6 +125,8 @@ export function createMiniatureScene(
   camera.lookAt(0, 1.17, 0);
 
   let frameRequest: number | undefined;
+  let restTimer: number | undefined;
+  let hasRested = false;
   let previousFrameMs: number | undefined;
   let secondsElapsed = 0;
   let secondsTyping = 0;
@@ -159,9 +178,22 @@ export function createMiniatureScene(
     renderer.render(scene, camera);
   }
 
+  function requestFrame() {
+    frameRequest = requestAnimationFrame(advanceFrame);
+  }
+
   function advanceFrame(nowMs: number) {
+    const msSincePreviousFrame = nowMs - (previousFrameMs ?? nowMs);
+    const restMs = restAfterFrame(msSincePreviousFrame);
+    if (restMs > 0 && !hasRested) {
+      hasRested = true;
+      restTimer = window.setTimeout(requestFrame, restMs);
+      return;
+    }
+    hasRested = false;
+
     const frameSeconds = Math.min(
-      (nowMs - (previousFrameMs ?? nowMs)) / 1000,
+      msSincePreviousFrame / 1000,
       MAX_FRAME_SECONDS,
     );
     previousFrameMs = nowMs;
@@ -183,12 +215,14 @@ export function createMiniatureScene(
       onGreetingChange(isWaving);
     }
     draw(performance);
-    frameRequest = requestAnimationFrame(advanceFrame);
+    requestFrame();
   }
 
   function pause() {
     if (frameRequest !== undefined) cancelAnimationFrame(frameRequest);
+    window.clearTimeout(restTimer);
     frameRequest = undefined;
+    hasRested = false;
     previousFrameMs = undefined;
   }
 
@@ -200,7 +234,7 @@ export function createMiniatureScene(
 
   return {
     play: () => {
-      frameRequest ??= requestAnimationFrame(advanceFrame);
+      if (frameRequest === undefined) requestFrame();
     },
     pause,
     greetAgain: () => {
