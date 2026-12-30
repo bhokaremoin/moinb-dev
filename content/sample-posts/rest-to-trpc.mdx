@@ -30,6 +30,17 @@ export const expenseRouter = router({
 
 I kept the old REST routes running and moved one feature per evening. Each migrated route deleted a chunk of hand-written types.
 
+```mermaid title="How a request reached the API during the migration"
+flowchart LR
+  App[React app] --> Moved{Route moved?}
+  Moved -->|yes| Trpc[tRPC router]
+  Moved -->|no| Rest[Express API]
+  Trpc --> Db[(Postgres)]
+  Rest --> Db
+```
+
+![An editor window listing the routes left to migrate](./images/rest-to-trpc/editor.webp "The routes left after the first week")
+
 ## When I'd still pick REST
 
 When other teams or the public call the API, a documented REST or OpenAPI contract is worth the extra typing.
