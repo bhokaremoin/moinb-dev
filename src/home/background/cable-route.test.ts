@@ -25,6 +25,17 @@ describe("routeCable", () => {
     expect(route.at(-1)).toMatchObject({ x: 1020, y: 900 });
   });
 
+  it("is off a phone's screen before the text under a station starts", () => {
+    const first = stop({ x: 195 });
+    const second = stop({ x: 195, top: 1500, ground: 1600, bottom: 1640 });
+    const route = routeCable({ x: 195, y: 500 }, [first, second], 390);
+
+    const leavesAt = route.findIndex(({ y }) => y === first.bottom);
+    const outside = route[leavesAt + 1];
+    expect(outside.x).toBeGreaterThan(390);
+    expect(outside.y - first.bottom).toBeLessThanOrEqual(20);
+  });
+
   it("docks beside a floor instead of crossing what stands on it", () => {
     const left = stop({ x: 300, top: 1100, ground: 1200, bottom: 1240 });
     const route = routeCable(START, [stop({}), left], PAGE_WIDTH);
@@ -68,7 +79,7 @@ describe("routeCable", () => {
       PHONE_WIDTH,
     );
 
-    const besideText = route.filter(({ y }) => y > 1000 && y < 1450);
+    const besideText = route.filter(({ y }) => y > 950 && y < 1450);
     expect(besideText.length).toBeGreaterThanOrEqual(2);
     for (const { x } of besideText) expect(x).toBeGreaterThan(PHONE_WIDTH);
   });

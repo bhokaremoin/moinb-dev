@@ -2,6 +2,8 @@
 const MIN_WIDTH_WITH_FREE_SPACE = 640;
 const OUTSIDE_SCREEN = 28;
 const LONG_GAP = 140;
+/** On phones the text starts this close under a station, so the cable is off the screen by then. */
+const SPACE_UNDER_STATION = 14;
 const SAME_SIDE = 40;
 
 export type PagePoint = { x: number; y: number };
@@ -28,7 +30,7 @@ function pathThroughGap(
   if (pageWidth < MIN_WIDTH_WITH_FREE_SPACE && gap > LONG_GAP) {
     const x = pageWidth + OUTSIDE_SCREEN;
     return [
-      { x, y: from.y + Math.min(gap * 0.3, 90), depth: -60 },
+      { x, y: from.y + SPACE_UNDER_STATION, depth: -60 },
       { x, y: to.y - Math.min(gap * 0.3, 90), depth: -60 },
     ];
   }
