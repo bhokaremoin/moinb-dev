@@ -12,6 +12,13 @@ function arrowsDrawn(source: string): number {
   return [...renderMermaidSVG(source).matchAll(/class="edge"/g)].length;
 }
 
+function expectDrawn(source: string, texts: string[]) {
+  const svg = renderMermaidSVG(source);
+  for (const text of texts) {
+    expect(svg).toContain(text);
+  }
+}
+
 describe("assertDrawable accepts what the renderer draws in full", () => {
   it.each([
     ["spaced arrows", 1, "A --> B"],
@@ -67,33 +74,41 @@ describe("assertDrawable accepts what the renderer draws in full", () => {
       "alt hit",
       "U-)B: a",
       "else miss",
-      "U-xB: b",
+      "U->>B: b",
       "end",
     );
 
     expect(() => assertDrawable(source)).not.toThrow();
-    const svg = renderMermaidSVG(source);
-    for (const text of ["Browser", "click: now", "done", "cached"]) {
-      expect(svg).toContain(text);
-    }
+    expectDrawn(source, [
+      ...["Browser", "click: now", "done", "cached"],
+      ...["[hit]", "[miss]", ">a<", ">b<"],
+    ]);
   });
 
   it("state diagrams", () => {
     const source = lines(
       "stateDiagram-v2",
       "direction LR",
-      "[*] --> Idle",
-      "Idle-->Busy : start",
-      'state "Very busy" as Very',
       "Idle : Waiting",
+      'state "Very busy" as Very',
+      "[*] --> Idle",
+      "Idle-->Very : start",
       "state Group {",
       "  One --> Two",
       "}",
-      "Busy --> [*]",
+      "Very --> [*]",
     );
 
     expect(() => assertDrawable(source)).not.toThrow();
     expect(arrowsDrawn(source)).toBe(4);
+    expectDrawn(source, [
+      "Waiting",
+      "Very busy",
+      "start",
+      "Group",
+      "One",
+      "Two",
+    ]);
   });
 });
 
@@ -137,18 +152,74 @@ describe("assertDrawable names the line the renderer would skip or misread", () 
     "autonumber",
     "rect rgb(0,0,0)",
     "else no",
+    "A-xB: lost",
   ])("sequence: %s", (badLine) => {
     expect(() =>
       assertDrawable(lines("sequenceDiagram", "A->>B: Hi", badLine)),
     ).toThrow(`"${badLine}"`);
   });
 
-  it.each(["Idle -> Busy", "note right of Idle", "--", "}"])(
-    "state: %s",
+  it.each([
+    "Idle -> Busy",
+    "Idle:::hot --> Busy",
+    "note right of Idle",
+    "--",
+    "}",
+  ])("state: %s", (badLine) => {
+    expect(() =>
+      assertDrawable(lines("stateDiagram-v2", "[*] --> Idle", badLine)),
+    ).toThrow(`"${badLine}"`);
+  });
+
+  it.each([
+    ["flowchart LR", "A --> B", "A[Phone]"],
+    ["flowchart LR", "A[Phone] --> B", "B{Cached?} --> C"],
+    ["stateDiagram-v2", "[*] --> Idle", "Idle : Waiting"],
+    ["stateDiagram-v2", "[*] --> Idle", 'state "Waiting" as Idle'],
+    ["sequenceDiagram", "A->>B: hi", "participant B as Browser"],
+    [
+      ...["sequenceDiagram", "A->>B: hi", "Note right of C: idle"],
+      "participant C as Cache",
+    ],
+  ])("%s: a label given after the first use (%s, %s)", (...source) => {
+    expect(() => assertDrawable(lines(...source))).toThrow(
+      `"${source.at(-1)}": label`,
+    );
+  });
+
+  it("flowchart: reusing a labelled node by its name is fine", () => {
+    const source = lines("flowchart LR", "A[Phone] --> B[Server]", "B --> A");
+
+    expect(() => assertDrawable(source)).not.toThrow();
+    expect(arrowsDrawn(source)).toBe(2);
+  });
+
+  it("flowchart: groups whose names start the same are different groups", () => {
+    expect(() =>
+      assertDrawable(
+        lines(
+          "flowchart LR",
+          ...["subgraph Edge cache", "A --> B", "end"],
+          ...["subgraph Edge", "A --> C", "end"],
+        ),
+      ),
+    ).toThrow("declare A inside its subgraph");
+  });
+
+  it("sequence: a note before the first message", () => {
+    expect(() =>
+      assertDrawable(
+        lines("sequenceDiagram", "Note over A,B: first", "A->>B: hi"),
+      ),
+    ).toThrow("put the note after a message");
+  });
+
+  it.each(["parser->>A: tree", "android->>A: sync", "optimizer-->>A: x"])(
+    "sequence: a sender the renderer mistakes for a keyword (%s)",
     (badLine) => {
       expect(() =>
-        assertDrawable(lines("stateDiagram-v2", "[*] --> Idle", badLine)),
-      ).toThrow(`"${badLine}"`);
+        assertDrawable(lines("sequenceDiagram", "A->>B: hi", badLine)),
+      ).toThrow("start the name with a capital letter");
     },
   );
 

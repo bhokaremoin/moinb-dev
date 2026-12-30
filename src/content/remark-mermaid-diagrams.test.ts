@@ -67,6 +67,14 @@ describe("remarkMermaidDiagrams", () => {
     }
   });
 
+  it("points both heads of a two-way arrow outwards", () => {
+    const [diagram] = transform({ value: "flowchart LR\n  A <--> B" });
+
+    // The start marker is already drawn backwards, so reversing it again would hide it in the box.
+    expect(attribute(diagram, "svg")).toContain("marker-start");
+    expect(attribute(diagram, "svg")).not.toContain("auto-start-reverse");
+  });
+
   it("rejects a diagram without a title, which screen readers need", () => {
     expect(() => transform({ meta: null })).toThrow("needs a title");
   });

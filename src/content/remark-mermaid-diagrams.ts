@@ -25,6 +25,11 @@ function removeRendererStyles(svg: string): string {
     .replace(/^(<svg[^>]*?) style="[^"]*"/, "$1");
 }
 
+/** The start marker is already drawn backwards; reversing it again hides it inside the box. */
+function fixStartArrows(svg: string): string {
+  return svg.replaceAll('orient="auto-start-reverse"', 'orient="auto"');
+}
+
 function prefixIds(svg: string, prefix: string): string {
   return svg
     .replaceAll(/ id="([^"]+)"/g, ` id="${prefix}$1"`)
@@ -48,7 +53,10 @@ function drawDiagram(source: string, title: string, position: number): string {
   if (EMPTY_SUBGRAPH.test(svg)) {
     throw new Error(`Diagram "${title}" has an empty subgraph`);
   }
-  return prefixIds(removeRendererStyles(svg), `diagram-${position}-`);
+  return prefixIds(
+    fixStartArrows(removeRendererStyles(svg)),
+    `diagram-${position}-`,
+  );
 }
 
 function diagramElement(title: string, svg: string): MdxJsxFlowElement {
