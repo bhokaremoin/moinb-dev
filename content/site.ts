@@ -1,9 +1,13 @@
+import type { StationKind } from "@/home/background/station-kinds";
+
 export type ExperienceEntry = {
   period: string;
   role: string;
   company: string;
   impact: string;
   tags: string[];
+  /** The small 3D scene beside this job on the home page. */
+  station: StationKind;
 };
 
 export type SiteProfile = {
@@ -49,6 +53,7 @@ export const site: SiteProfile = {
       impact:
         "Work on Percy, BrowserStack's visual testing suite. Joined as a Full Stack Developer and was promoted to senior in October 2026.",
       tags: ["Visual testing"],
+      station: "visual-testing",
     },
     {
       period: "Jul — Nov 2024",
@@ -64,6 +69,7 @@ export const site: SiteProfile = {
         "OpenSearch",
         "Kubernetes",
       ],
+      station: "servers",
     },
     {
       period: "Jan — Jun 2024",
@@ -72,6 +78,7 @@ export const site: SiteProfile = {
       impact:
         "Owned the Stripe card integration for prepaid billing, automated the billing jobs and raised test coverage from 45% to 93%. Built an A/B testing framework from scratch, used in the launch of 4 key features.",
       tags: ["FastAPI", "Celery", "PostgreSQL", "Redis", "Next.js", "Vue.js"],
+      station: "graphics-card",
     },
   ],
   contact: {

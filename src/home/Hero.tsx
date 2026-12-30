@@ -6,7 +6,7 @@ import { HeroMiniature } from "./miniature/HeroMiniature";
 
 export function Hero() {
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_440px]">
+    <div className="grid items-center gap-8 lg:min-h-[calc(100svh-190px)] lg:grid-cols-[minmax(0,1fr)_520px]">
       <div>
         <p className="text-muted mb-5 inline-flex items-center gap-2 font-mono text-[0.8rem]">
           <span
@@ -31,7 +31,14 @@ export function Hero() {
           <ButtonLink href="#contact">Get in touch</ButtonLink>
         </div>
       </div>
-      <HeroMiniature greeting={site.greeting} />
+      <div className="relative">
+        <HeroMiniature greeting={site.greeting} />
+        <span
+          data-cable-start
+          aria-hidden="true"
+          className="absolute bottom-[11%] left-1/2"
+        />
+      </div>
     </div>
   );
 }

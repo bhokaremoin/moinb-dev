@@ -41,6 +41,10 @@ test("the miniature keeps moving while it works", async ({ page }) => {
     timeout: GREETING_TIMEOUT,
   });
 
+  // The sky moves behind the see-through miniature, which would also count as movement.
+  await page.getByTestId("page-background").evaluate((canvas) => {
+    canvas.style.visibility = "hidden";
+  });
   const firstFrame = await miniature(page).screenshot();
   await expect
     .poll(async () => (await miniature(page).screenshot()).equals(firstFrame))

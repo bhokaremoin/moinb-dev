@@ -1,6 +1,11 @@
 import { BoxGeometry, Group, MathUtils, Mesh, MeshBasicMaterial } from "three";
 
-import { cylinder, glowing, metal, roundedBox } from "./mesh-builders";
+import {
+  cylinder,
+  glowing,
+  metal,
+  roundedBox,
+} from "../scene-kit/mesh-builders";
 import { typedShare } from "./performance-timeline";
 
 const SCREEN = { width: 1, height: 0.68, middle: 0.56 };

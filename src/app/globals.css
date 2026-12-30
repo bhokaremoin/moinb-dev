@@ -3,14 +3,16 @@
 /* Tokens copied from the approved design demo. Dark mode follows the system unless the visitor
    picked a theme, which the inline theme script stores in `data-theme` before first paint. */
 :root {
-  --bg: #f7f8fa;
+  --bg: #e4ecf8;
+  --sky-top: #c9daf5;
+  --sky-horizon: #f3f6fc;
   --surface: #ffffff;
-  --fg: #14161c;
-  --muted: #5d6472;
-  --line: #e3e6ec;
-  --accent: #2b47c9;
-  --accent-soft: #e8ecfb;
-  --code-bg: #f0f2f6;
+  --fg: #101733;
+  --muted: #465070;
+  --line: #c5d1ea;
+  --accent: #2743c4;
+  --accent-soft: #d6e0f8;
+  --code-bg: #f1f5fc;
   --status: #2fa86a;
   --overlay: rgb(0 0 0 / 0.4);
   color-scheme: light;
@@ -18,28 +20,32 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1115;
-    --surface: #161920;
-    --fg: #e8eaf0;
-    --muted: #949bab;
-    --line: #262a33;
-    --accent: #8fa3ff;
-    --accent-soft: #1c2340;
-    --code-bg: #1a1d25;
+    --bg: #070b1a;
+    --sky-top: #050817;
+    --sky-horizon: #0c1435;
+    --surface: #111938;
+    --fg: #ebeffa;
+    --muted: #a9b3cf;
+    --line: #273261;
+    --accent: #9db0ff;
+    --accent-soft: #182350;
+    --code-bg: #0c1230;
     --overlay: rgb(0 0 0 / 0.6);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0f1115;
-  --surface: #161920;
-  --fg: #e8eaf0;
-  --muted: #949bab;
-  --line: #262a33;
-  --accent: #8fa3ff;
-  --accent-soft: #1c2340;
-  --code-bg: #1a1d25;
+  --bg: #070b1a;
+  --sky-top: #050817;
+  --sky-horizon: #0c1435;
+  --surface: #111938;
+  --fg: #ebeffa;
+  --muted: #a9b3cf;
+  --line: #273261;
+  --accent: #9db0ff;
+  --accent-soft: #182350;
+  --code-bg: #0c1230;
   --overlay: rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
@@ -63,6 +69,7 @@
 
 @layer base {
   body {
+    overflow-x: clip;
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
@@ -119,6 +126,18 @@
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+/* What shows behind the home page until its 3D scene is drawn, in the scene's own colours. */
+@utility plain-sky {
+  background: linear-gradient(var(--sky-top), var(--sky-horizon));
+}
+
+@utility section-heading {
+  margin: 0 0 32px;
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 @media (prefers-reduced-motion: reduce) {

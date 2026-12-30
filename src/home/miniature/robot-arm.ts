@@ -1,7 +1,13 @@
 import { Group, Mesh, MeshBasicMaterial, OctahedronGeometry } from "three";
 
-import { ball, cylinder, glowing, metal, roundedBox } from "./mesh-builders";
-import { mergeMeshes } from "./merge-meshes";
+import {
+  ball,
+  cylinder,
+  glowing,
+  metal,
+  roundedBox,
+} from "../scene-kit/mesh-builders";
+import { mergeMeshes } from "../scene-kit/merge-meshes";
 
 const COLORS = {
   shell: "#d9a24a",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { site } from "@content/site";
+import { PageBackground } from "@/home/background/PageBackground";
 import { ContactBox } from "@/home/ContactBox";
 import { ExperienceList } from "@/home/ExperienceList";
 import { FeaturedProjects } from "@/home/FeaturedProjects";
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
+      <PageBackground />
       <Hero />
       <ExperienceList />
       <FeaturedProjects />

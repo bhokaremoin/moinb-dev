@@ -8,8 +8,8 @@ import {
   TorusGeometry,
 } from "three";
 
-import { cylinder, glowing, metal } from "./mesh-builders";
-import { mergeMeshes } from "./merge-meshes";
+import { cylinder, glowing, metal } from "../scene-kit/mesh-builders";
+import { mergeMeshes } from "../scene-kit/merge-meshes";
 
 const COLORS = {
   frame: "#39415a",

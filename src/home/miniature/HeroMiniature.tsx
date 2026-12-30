@@ -88,11 +88,11 @@ export function HeroMiniature({ greeting }: { greeting: string }) {
   return (
     <div
       data-status={status}
-      className="relative isolate mx-auto h-[340px] w-full max-w-[440px] lg:h-[440px]"
+      className="relative isolate mx-[calc(50%-50vw)] h-[390px] sm:mx-0 sm:h-[560px] lg:-mx-[clamp(0px,50vw_-_560px,120px)] lg:h-[clamp(520px,100svh_-_150px,660px)]"
     >
       <p
         aria-hidden="true"
-        className={`bg-surface border-line absolute top-2 left-4 z-10 rounded-2xl rounded-br-sm border px-4 py-2 text-[0.95rem] font-medium shadow-sm transition duration-300 lg:top-4 lg:left-6 ${
+        className={`bg-surface border-line absolute top-[17%] left-1/2 z-10 -translate-x-1/2 rounded-2xl rounded-br-sm border px-4 py-2 text-[0.95rem] font-medium whitespace-nowrap shadow-sm transition duration-300 ${
           isGreeting ? "opacity-100" : "translate-y-2 opacity-0"
         }`}
       >
@@ -111,7 +111,7 @@ export function HeroMiniature({ greeting }: { greeting: string }) {
           type="button"
           aria-label="Wave hello again"
           onClick={() => sceneRef.current?.greetAgain()}
-          className="absolute inset-0 cursor-pointer rounded-2xl"
+          className="absolute inset-y-[10%] left-1/2 w-[min(100%,400px)] -translate-x-1/2 cursor-pointer rounded-2xl"
         />
       )}
     </div>

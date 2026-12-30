@@ -1,13 +1,13 @@
 import { Group, type MeshStandardMaterial, Vector3 } from "three";
 
-import { mergeMeshes } from "./merge-meshes";
+import { mergeMeshes } from "../scene-kit/merge-meshes";
 import {
   ball,
   cylinder,
   limb,
   roundedBox,
   stretchBetween,
-} from "./mesh-builders";
+} from "../scene-kit/mesh-builders";
 
 const UPPER_ARM_LENGTH = 0.38;
 const FOREARM_LENGTH = 0.36;

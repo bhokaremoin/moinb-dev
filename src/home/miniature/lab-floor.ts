@@ -7,8 +7,13 @@ import {
   Vector3,
 } from "three";
 
-import { ball, glowing, limb, stretchBetween } from "./mesh-builders";
-import { mergeMeshes } from "./merge-meshes";
+import {
+  ball,
+  glowing,
+  limb,
+  stretchBetween,
+} from "../scene-kit/mesh-builders";
+import { mergeMeshes } from "../scene-kit/merge-meshes";
 
 const COLORS = {
   floor: "#2f3760",

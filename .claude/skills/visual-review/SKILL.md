@@ -6,7 +6,8 @@ description: Use before opening a PR that changes anything visible on the site (
 # Visual review
 
 Screenshots come from `npm run visual` (production build, `*.moinb.localhost:3200`) and land in
-`visual-output/<page>/<size>-<theme>.png`. The definition of correct is
+`visual-output/<page>/<size>-<theme>.png`, plus `home/<size>-<theme>-screen-<n>.png` for each screenful
+of the home page, whose background only shows in those. The definition of correct is
 `docs/design/visual-checklist.md`; read it fully before reviewing.
 
 ## 1. Capture

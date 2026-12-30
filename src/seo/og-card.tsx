@@ -7,11 +7,11 @@ import { OG_IMAGE_SIZE } from "./page-metadata";
 
 // The dark theme tokens: they read well as a thumbnail in both light and dark feeds.
 const COLORS = {
-  background: "#0f1115",
-  foreground: "#e8eaf0",
-  muted: "#949bab",
-  accent: "#8fa3ff",
-  line: "#262a33",
+  background: "#070b1a",
+  foreground: "#ebeffa",
+  muted: "#a9b3cf",
+  accent: "#9db0ff",
+  line: "#273261",
 };
 
 function loadFont(fileName: string): Promise<Buffer> {
