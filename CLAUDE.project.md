@@ -23,7 +23,8 @@ https://claude.ai/artifact/Lx4txZYZjSSnisU2EE9Fez. Spec and plan: `docs/superpow
 
 - Next.js 16 (App Router, `src/` dir, Turbopack, `cacheComponents` enabled), React 19, TypeScript (strict)
 - Velite + MDX, rehype-pretty-code + Shiki (github-light-default / github-dark-default; the github-light and github-dark-dimmed comment greys fail AA contrast), cmdk, next/og
-- three.js (plain, no react-three-fiber) for the hero miniature in `src/home/miniature/`; the character is
+- three.js (plain, no react-three-fiber) for the hero miniature in `src/home/miniature/` and the page background in
+  `src/home/background/` (shared parts in `src/home/scene-kit/`); the character is
   built from shapes in code, so there is no model file
 - Vercel Analytics (`src/analytics/SiteAnalytics.tsx` is the only place to swap it), optional Giscus
 - Tailwind CSS v4 (configured in CSS via `@theme` in `src/app/globals.css`; no `tailwind.config` file)
@@ -88,5 +89,6 @@ second job, on every PR and push to `main`.
   components during render; compiled MDX has no hooks).
 - Vitest runs with `NEXT_PUBLIC_ROOT_DOMAIN=moinb.dev` on a jsdom URL of `https://moinb.dev/`, so
   component tests assert production URLs and cookies.
-- `src/home/miniature/miniature-scene.ts` must only be loaded with `import()` (as `HeroMiniature` does):
+- `src/home/miniature/miniature-scene.ts` and `src/home/background/background-scene.ts` must only be
+  loaded with `import()` (as `HeroMiniature` and `PageBackground` do):
   a static import puts three.js (about 140 KB compressed) into the home page's first load.

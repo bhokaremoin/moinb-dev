@@ -13,6 +13,7 @@
   --code-bg: #f0f2f6;
   --status: #2fa86a;
   --overlay: rgb(0 0 0 / 0.4);
+  --background-objects-opacity: 0.14;
   color-scheme: light;
 }
 
@@ -42,6 +43,13 @@
   --code-bg: #1a1d25;
   --overlay: rgb(0 0 0 / 0.6);
   color-scheme: dark;
+}
+
+/* Text fills phones and tablets, so the 3D objects behind it must be faint there. */
+@media (min-width: 1024px) {
+  :root {
+    --background-objects-opacity: 0.55;
+  }
 }
 
 @theme inline {

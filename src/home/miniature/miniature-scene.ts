@@ -1,21 +1,18 @@
 import {
   DirectionalLight,
   HemisphereLight,
-  LineSegments,
   MathUtils,
-  Mesh,
-  type Material,
   PCFShadowMap,
   PerspectiveCamera,
-  PMREMGenerator,
   Scene,
   Vector3,
   WebGLRenderer,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
+import { createAnimationLoop } from "../scene-kit/animation-loop";
+import { drawsWithoutGraphicsCard } from "../scene-kit/graphics-card";
+import { addReflections, disposeMeshes } from "../scene-kit/scene-surroundings";
 import { createCharacter } from "./character";
-import { restAfterFrame } from "./frame-pacing";
 import { createLaboratory } from "./laboratory";
 import {
   type GreetingKind,
@@ -35,9 +32,6 @@ const HOLOGRAM_DIRECTION = Math.atan2(
   HOLOGRAM_SPOT.x - WORKING_SPOT.x,
   HOLOGRAM_SPOT.z - WORKING_SPOT.z,
 );
-// Browsers pause animation frames in hidden tabs; without a cap the next frame would jump ahead.
-// It is long enough for slow devices, which draw few frames, to keep the right pace.
-const MAX_FRAME_SECONDS = 0.5;
 // When all the code is typed and both holographic windows are out.
 const STILL_SECONDS_TYPING = 5.95;
 
@@ -55,15 +49,6 @@ type SceneCallbacks = {
   onGreetingChange: (isGreeting: boolean) => void;
   onContextLost: () => void;
 };
-
-/** Without a usable graphics card the browser draws WebGL on the processor, many times slower. */
-function drawsWithoutGraphicsCard(): boolean {
-  const context = document
-    .createElement("canvas")
-    .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-  context?.getExtension("WEBGL_lose_context")?.loseContext();
-  return context === null;
-}
 
 function addLights(scene: Scene) {
   const key = new DirectionalLight("#fff4e6", 2);
@@ -102,12 +87,7 @@ export function createMiniatureScene(
 
   const scene = new Scene();
   addLights(scene);
-  // Metal looks black without surroundings to reflect.
-  const environmentGenerator = new PMREMGenerator(renderer);
-  const reflections = environmentGenerator.fromScene(new RoomEnvironment());
-  scene.environment = reflections.texture;
-  scene.environmentIntensity = 0.4;
-  environmentGenerator.dispose();
+  const removeReflections = addReflections(scene, renderer);
   const character = createCharacter();
   const laboratory = createLaboratory();
   const workspace = createWorkspace();
@@ -124,10 +104,6 @@ export function createMiniatureScene(
   camera.position.set(0, 3.4, 8.6);
   camera.lookAt(0, 1.17, 0);
 
-  let frameRequest: number | undefined;
-  let restTimer: number | undefined;
-  let hasRested = false;
-  let previousFrameMs: number | undefined;
   let secondsElapsed = 0;
   let secondsTyping = 0;
   let greetingKind: GreetingKind = "intro";
@@ -178,25 +154,7 @@ export function createMiniatureScene(
     renderer.render(scene, camera);
   }
 
-  function requestFrame() {
-    frameRequest = requestAnimationFrame(advanceFrame);
-  }
-
-  function advanceFrame(nowMs: number) {
-    const msSincePreviousFrame = nowMs - (previousFrameMs ?? nowMs);
-    const restMs = restAfterFrame(msSincePreviousFrame);
-    if (restMs > 0 && !hasRested) {
-      hasRested = true;
-      restTimer = window.setTimeout(requestFrame, restMs);
-      return;
-    }
-    hasRested = false;
-
-    const frameSeconds = Math.min(
-      msSincePreviousFrame / 1000,
-      MAX_FRAME_SECONDS,
-    );
-    previousFrameMs = nowMs;
+  const loop = createAnimationLoop((frameSeconds) => {
     secondsElapsed += frameSeconds;
 
     secondsSinceGreeting += frameSeconds;
@@ -215,16 +173,7 @@ export function createMiniatureScene(
       onGreetingChange(isWaving);
     }
     draw(performance);
-    requestFrame();
-  }
-
-  function pause() {
-    if (frameRequest !== undefined) cancelAnimationFrame(frameRequest);
-    window.clearTimeout(restTimer);
-    frameRequest = undefined;
-    hasRested = false;
-    previousFrameMs = undefined;
-  }
+  });
 
   const resizeObserver = new ResizeObserver(resizeToCanvas);
   resizeObserver.observe(canvas);
@@ -233,10 +182,8 @@ export function createMiniatureScene(
   resizeToCanvas();
 
   return {
-    play: () => {
-      if (frameRequest === undefined) requestFrame();
-    },
-    pause,
+    play: loop.play,
+    pause: loop.pause,
     greetAgain: () => {
       if (!isWaving) shouldGreetAgain = true;
     },
@@ -245,15 +192,11 @@ export function createMiniatureScene(
       draw({ facingVisitor: 1, waving: 1, lookingAround: 0, deskArrival: 1 });
     },
     dispose: () => {
-      pause();
+      loop.pause();
       resizeObserver.disconnect();
       canvas.removeEventListener("webglcontextlost", onContextLost);
-      scene.traverse((object) => {
-        if (!(object instanceof Mesh || object instanceof LineSegments)) return;
-        object.geometry.dispose();
-        (object.material as Material).dispose();
-      });
-      reflections.dispose();
+      disposeMeshes(scene);
+      removeReflections();
       renderer.dispose();
     },
   };

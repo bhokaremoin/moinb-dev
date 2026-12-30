@@ -17,8 +17,8 @@ import {
   metal,
   roundedBox,
   stretchBetween,
-} from "./mesh-builders";
-import { mergeMeshes } from "./merge-meshes";
+} from "../scene-kit/mesh-builders";
+import { mergeMeshes } from "../scene-kit/merge-meshes";
 import type { WorkRoutine } from "./performance-timeline";
 
 const BLINK_EVERY_SECONDS = 4.3;
