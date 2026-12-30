@@ -24,8 +24,11 @@ test("the miniature says hello, goes back to work, and waves again on click", as
     timeout: GREETING_TIMEOUT,
   });
 
+  // Jarvis first finishes building the lab and turns round.
   await waveButton(page).click();
-  await expect(greeting(page)).toHaveCSS("opacity", "1");
+  await expect(greeting(page)).toHaveCSS("opacity", "1", {
+    timeout: GREETING_TIMEOUT,
+  });
 });
 
 test("the miniature keeps moving while it works", async ({ page }) => {
