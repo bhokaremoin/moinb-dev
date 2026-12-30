@@ -1,4 +1,4 @@
-import type { StationKind } from "@/home/background/station-kinds";
+import type { StationKind } from "@/background/station-kinds";
 
 export type ExperienceEntry = {
   period: string;

@@ -5,7 +5,7 @@ import { sectionHref } from "@/routing/site-urls";
 import { MoreLink } from "@/ui/MoreLink";
 import { PageSection } from "@/ui/PageSection";
 
-import { StationSpot } from "./background/StationSpot";
+import { StationSpot } from "@/background/StationSpot";
 
 export function FeaturedProjects() {
   return (

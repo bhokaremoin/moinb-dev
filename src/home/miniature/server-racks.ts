@@ -7,8 +7,8 @@ import {
   MeshBasicMaterial,
 } from "three";
 
-import { glowing, metal, roundedBox } from "../scene-kit/mesh-builders";
-import { mergeMeshes } from "../scene-kit/merge-meshes";
+import { glowing, metal, roundedBox } from "@/scene-kit/mesh-builders";
+import { mergeMeshes } from "@/scene-kit/merge-meshes";
 
 const RACK = { width: 0.5, height: 2.15, depth: 0.4 };
 const SERVERS_PER_RACK = 9;

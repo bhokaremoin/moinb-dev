@@ -14,7 +14,7 @@ import {
   TorusGeometry,
 } from "three";
 
-import { cylinder, glowing, metal } from "../scene-kit/mesh-builders";
+import { cylinder, glowing, metal } from "@/scene-kit/mesh-builders";
 
 const COLORS = {
   fill: "#6f8fff",

@@ -6,8 +6,8 @@ import {
   glowing,
   metal,
   roundedBox,
-} from "../scene-kit/mesh-builders";
-import { mergeMeshes } from "../scene-kit/merge-meshes";
+} from "@/scene-kit/mesh-builders";
+import { mergeMeshes } from "@/scene-kit/merge-meshes";
 
 const COLORS = {
   shell: "#d9a24a",

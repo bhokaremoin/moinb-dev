@@ -3,7 +3,7 @@ import { Group, Vector3 } from "three";
 import { createAiCore } from "./ai-core";
 import { createDataDrone } from "./data-drone";
 import { createLabFloor } from "./lab-floor";
-import { showAtSize } from "../scene-kit/mesh-builders";
+import { showAtSize } from "@/scene-kit/mesh-builders";
 import { popSize } from "./performance-timeline";
 import { createRobotArm } from "./robot-arm";
 import { createServerRack } from "./server-racks";

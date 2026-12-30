@@ -9,9 +9,9 @@ import {
   WebGLRenderer,
 } from "three";
 
-import { createAnimationLoop } from "../scene-kit/animation-loop";
-import { drawsWithoutGraphicsCard } from "../scene-kit/graphics-card";
-import { addReflections, disposeMeshes } from "../scene-kit/scene-surroundings";
+import { createAnimationLoop } from "@/scene-kit/animation-loop";
+import { drawsWithoutGraphicsCard } from "@/scene-kit/graphics-card";
+import { addReflections, disposeMeshes } from "@/scene-kit/scene-surroundings";
 import { createCharacter } from "./character";
 import { createLaboratory } from "./laboratory";
 import {

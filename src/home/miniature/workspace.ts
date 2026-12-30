@@ -10,8 +10,8 @@ import {
   metal,
   roundedBox,
   showAtSize,
-} from "../scene-kit/mesh-builders";
-import { mergeMeshes } from "../scene-kit/merge-meshes";
+} from "@/scene-kit/mesh-builders";
+import { mergeMeshes } from "@/scene-kit/merge-meshes";
 import { createMonitorWall } from "./monitor-wall";
 import { popSize, type WorkRoutine } from "./performance-timeline";
 

@@ -1,8 +1,8 @@
 import { Group, Mesh, TorusGeometry, Vector3 } from "three";
 
 import { createHologramCube } from "./hologram";
-import { ball, glowing, metal } from "../scene-kit/mesh-builders";
-import { mergeMeshes } from "../scene-kit/merge-meshes";
+import { ball, glowing, metal } from "@/scene-kit/mesh-builders";
+import { mergeMeshes } from "@/scene-kit/merge-meshes";
 
 const COLORS = { shell: "#aeb8d0", ring: "#3f5be0", eye: "#4cc4ff" };
 const SECONDS_PER_ROUND_TRIP = 9;

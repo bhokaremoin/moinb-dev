@@ -3,7 +3,7 @@ import { MoreLink } from "@/ui/MoreLink";
 import { PageSection } from "@/ui/PageSection";
 import { TagList } from "@/ui/TagList";
 
-import { StationSpot } from "./background/StationSpot";
+import { StationSpot } from "@/background/StationSpot";
 
 export function ExperienceList() {
   return (
