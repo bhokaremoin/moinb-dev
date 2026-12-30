@@ -58,6 +58,19 @@ async function darkPixels(page: Page, clip: Box) {
   );
 }
 
+/** A slow machine draws the station a while after the scroll that brings it into the window. */
+async function expectStationDrawn(page: Page, clip: Box, station: string) {
+  await expect
+    .poll(
+      async () => {
+        const pixels = await darkPixels(page, clip);
+        return pixels.replaceAll("0", "").length / pixels.length;
+      },
+      { message: `${station} is drawn`, timeout: START_TIMEOUT },
+    )
+    .toBeGreaterThan(0.05);
+}
+
 test("the stations keep moving", async ({ page }) => {
   test.slow();
   await page.emulateMedia({ colorScheme: "light" });
@@ -66,8 +79,9 @@ test("the stations keep moving", async ({ page }) => {
   // The cable, whose light moves too, reaches the station on its left side.
   const clip = { x: x + width / 2, y, width: width / 2, height };
 
+  await expectStationDrawn(page, clip, "servers");
+
   const firstFrame = await darkPixels(page, clip);
-  expect(firstFrame).toContain("1");
   await expect
     .poll(async () => (await darkPixels(page, clip)) === firstFrame, {
       timeout: START_TIMEOUT,
@@ -78,15 +92,14 @@ test("the stations keep moving", async ({ page }) => {
 test("visitors who prefer reduced motion get every station, standing still", async ({
   page,
 }) => {
+  test.slow();
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await openHome(page, "still");
 
   for (const spot of await page.locator("[data-station]").all()) {
     const station = await spot.getAttribute("data-station");
     const clip = await areaOf(page, spot);
-    const pixels = await darkPixels(page, clip);
-    const darkShare = pixels.replaceAll("0", "").length / pixels.length;
-    expect(darkShare, `${station} is drawn`).toBeGreaterThan(0.05);
+    await expectStationDrawn(page, clip, `${station}`);
 
     const firstFrame = await page.screenshot({ clip });
     await page.waitForTimeout(300);
