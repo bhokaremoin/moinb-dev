@@ -19,6 +19,7 @@ import { isDaytime, watchDaylight } from "./daylight";
 import { createSky } from "./sky";
 import { createStars } from "./stars";
 import type { StationKind } from "./station-kinds";
+import { updateVisit } from "./station-visit";
 import { createStation } from "./stations/create-station";
 
 const MAX_PIXEL_RATIO = 1.5;
@@ -225,9 +226,8 @@ export function createBackgroundScene(
       const { left, width, top, bottom } = stop.spot.getBoundingClientRect();
       const isInView =
         width > 0 && left >= 0 && bottom > 0 && top < windowHeight;
-      stop.secondsInView = isInView ? stop.secondsInView + frameSeconds : 0;
+      updateVisit(stop, { isInView, frameSeconds, secondsElapsed });
       if (!isInView) return;
-      stop.station.update(secondsElapsed, isStill ? 0 : stop.secondsInView);
       stop.station.group.rotation.y =
         STATION_DIRECTION + Math.sin(secondsElapsed * 0.22 + index) * 0.28;
     });

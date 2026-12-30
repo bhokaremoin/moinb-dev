@@ -21,6 +21,8 @@ export type Station = {
   height: number;
   /** `secondsInView` starts again each time the station comes into the window. */
   update: (seconds: number, secondsInView: number) => void;
+  /** Whether part of the station is outside its spot, so it must not stop there. */
+  reachesOutside?: (secondsInView: number) => boolean;
 };
 
 export const STATION_COLORS = {

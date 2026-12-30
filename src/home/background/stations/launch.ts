@@ -21,5 +21,6 @@ export function createLaunch(): Station {
     update: (seconds, secondsInView) => {
       rocket.update(seconds, launchAt(secondsInView), CLIMB_HEIGHT);
     },
+    reachesOutside: (secondsInView) => launchAt(secondsInView).climbed > 0,
   };
 }
