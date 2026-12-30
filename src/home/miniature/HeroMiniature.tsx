@@ -88,7 +88,7 @@ export function HeroMiniature({ greeting }: { greeting: string }) {
   return (
     <div
       data-status={status}
-      className="relative mx-auto h-[340px] w-full max-w-[440px] lg:h-[440px]"
+      className="relative isolate mx-auto h-[340px] w-full max-w-[440px] lg:h-[440px]"
     >
       <p
         aria-hidden="true"

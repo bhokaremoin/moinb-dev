@@ -70,3 +70,40 @@ test("the hero still works when the browser has no WebGL", async ({ page }) => {
   await expect(miniature(page)).toHaveCount(0);
   await expect(page.getByRole("link", { name: /See my work/ })).toBeVisible();
 });
+
+for (const { device, viewport } of [
+  { device: "phone", viewport: { width: 390, height: 664 } },
+  { device: "laptop", viewport: { width: 1280, height: 800 } },
+]) {
+  test(`the site menu stays clickable on a ${device} when the greeting scrolls under it`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(`${ROOT_URL}/`);
+    await greeting(page).evaluate((bubble) =>
+      window.scrollBy({
+        top: bubble.getBoundingClientRect().top - 10,
+        behavior: "instant",
+      }),
+    );
+    const menu = page.getByRole("navigation", { name: "Main" });
+    const menuBox = await menu.boundingBox();
+    const greetingBox = await greeting(page).boundingBox();
+    expect(greetingBox!.y).toBeLessThan(menuBox!.y + menuBox!.height);
+
+    const coveredItems = await menu.evaluate((nav) =>
+      [...nav.querySelectorAll("a, button")]
+        .filter((item) => item.getClientRects().length > 0)
+        .filter((item) => {
+          const { left, top, width, height } = item.getBoundingClientRect();
+          const topmost = document.elementFromPoint(
+            left + width / 2,
+            top + height / 2,
+          );
+          return !item.contains(topmost);
+        })
+        .map((item) => item.textContent),
+    );
+    expect(coveredItems).toEqual([]);
+  });
+}
