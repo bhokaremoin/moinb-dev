@@ -12,6 +12,7 @@ function card(title: string, type: string) {
     summary: `${title} summary`,
     stack: ["TS"],
     href: `/${title.toLowerCase()}`,
+    station: "website" as const,
   };
 }
 
@@ -60,5 +61,24 @@ describe("ProjectFilters", () => {
       "aria-pressed",
       "false",
     );
+  });
+
+  it("shows only the chosen projects' stations, starting again on the right", async () => {
+    const { container } = render(
+      <ProjectFilters
+        projects={[
+          { ...card("Ledgerly", "Full-stack"), station: "servers" },
+          { ...card("Shipnote", "Open source"), station: "clipboard" },
+        ]}
+      />,
+    );
+    const station = (kind: string) =>
+      container.querySelector(`[data-station="${kind}"]`);
+
+    await userEvent.click(screen.getByRole("button", { name: "Open source" }));
+
+    expect(station("servers")).not.toBeVisible();
+    expect(station("clipboard")).toBeVisible();
+    expect(station("clipboard")).toHaveClass("sm:order-2");
   });
 });

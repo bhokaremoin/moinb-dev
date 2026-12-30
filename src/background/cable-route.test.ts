@@ -83,4 +83,21 @@ describe("routeCable", () => {
     expect(besideText.length).toBeGreaterThanOrEqual(2);
     for (const { x } of besideText) expect(x).toBeGreaterThan(PHONE_WIDTH);
   });
+
+  it("goes straight to a station it starts beside, without climbing over it", () => {
+    const station = {
+      x: 900,
+      top: 100,
+      ground: 300,
+      bottom: 320,
+      floorReach: 120,
+    };
+
+    const route = routeCable({ x: 1300, y: 250 }, [station], 1280);
+
+    expect(route).toEqual([
+      { x: 1300, y: 250, depth: 0 },
+      { x: 1020, y: 300, depth: 0 },
+    ]);
+  });
 });

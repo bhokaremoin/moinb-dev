@@ -17,7 +17,7 @@ https://claude.ai/artifact/Lx4txZYZjSSnisU2EE9Fez. Spec and plan: `docs/superpow
   `#site/content`. Profile data in `content/site.ts` (`@content/site`).
 - Theme: `theme` cookie on the root domain, applied by an inline `<head>` script before paint.
 - Code is organised by feature: `src/home`, `src/projects`, `src/blog`, `src/command-palette`,
-  `src/theme`, `src/site-shell`, `src/seo`, shared bits in `src/ui`.
+  `src/theme`, `src/site-shell`, `src/seo`, the 3D background in `src/background`, shared bits in `src/ui`.
 
 ## Stack
 
@@ -100,10 +100,13 @@ second job, on every PR and push to `main`.
   components during render; compiled MDX has no hooks).
 - Vitest runs with `NEXT_PUBLIC_ROOT_DOMAIN=moinb.dev` on a jsdom URL of `https://moinb.dev/`, so
   component tests assert production URLs and cookies.
-- The home page's 3D background draws into empty `StationSpot` divs in the page and measures them on every
-  resize or reflow. To move or resize a station, change its spot's classes, never the scene.
+- The 3D background (home page, projects page, case studies) is a `PageBackground` around the page's content.
+  It draws into the empty `StationSpot` divs inside it and measures them on every resize or reflow. It finds
+  the spots once, so filters hide spots instead of removing them. To move or resize a station, change its spot's classes, never the scene.
 - `src/background/station-kinds.ts` is imported by `velite.config.ts`, so it must not import three.js or use
   the `@/` alias.
 - `src/home/miniature/miniature-scene.ts` and `src/background/background-scene.ts` must only be
   loaded with `import()` (as `HeroMiniature` and `PageBackground` do):
-  a static import puts three.js (about 140 KB compressed) into the home page's first load.
+  a static import puts three.js (about 140 KB compressed) into the first load of every page that uses them.
+- Keep reduced motion's `transition-duration` at exactly 0s: at 0.01ms every property still changes a moment
+  late, and the background measures stations in their old place.

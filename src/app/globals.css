@@ -128,9 +128,52 @@
   text-transform: uppercase;
 }
 
-/* What shows behind the home page until its 3D scene is drawn, in the scene's own colours. */
+/* What shows behind a page until its 3D scene is drawn, in the scene's own colours. */
 @utility plain-sky {
   background: linear-gradient(var(--sky-top), var(--sky-horizon));
+}
+
+/* Stars at night and the planet's edge low in the window, like the 3D scene without its movement. */
+.still-sky {
+  --star: light-dark(transparent, rgb(214 224 255 / 0.75));
+  --planet: light-dark(#d3e2f8, #070d22);
+  --planet-light: light-dark(#ffffff, #4d74e8);
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(1px 1px at 12% 18%, var(--star), transparent),
+      radial-gradient(1.5px 1.5px at 34% 62%, var(--star), transparent),
+      radial-gradient(1px 1px at 58% 31%, var(--star), transparent),
+      radial-gradient(1px 1px at 81% 74%, var(--star), transparent),
+      radial-gradient(1.5px 1.5px at 91% 12%, var(--star), transparent),
+      radial-gradient(1px 1px at 22% 88%, var(--star), transparent),
+      radial-gradient(1px 1px at 46% 8%, var(--star), transparent),
+      radial-gradient(1.5px 1.5px at 70% 52%, var(--star), transparent),
+      radial-gradient(1px 1px at 5% 44%, var(--star), transparent),
+      radial-gradient(1px 1px at 28% 35%, var(--star), transparent),
+      radial-gradient(1.5px 1.5px at 64% 93%, var(--star), transparent),
+      radial-gradient(1px 1px at 88% 41%, var(--star), transparent);
+    background-size: 430px 370px;
+    content: "";
+  }
+
+  &::after {
+    position: absolute;
+    top: 88%;
+    left: 62%;
+    width: max(420vh, 200vw);
+    aspect-ratio: 1;
+    border-top: 1px solid var(--planet-light);
+    border-radius: 50%;
+    background: var(--planet);
+    box-shadow:
+      0 0 12px var(--planet-light),
+      0 0 90px color-mix(in srgb, var(--planet-light) 45%, transparent);
+    content: "";
+    translate: -50% 0;
+  }
 }
 
 @utility section-heading {
@@ -145,7 +188,9 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    /* Not almost 0: then every property would change a moment late, after the 3D background has
+       measured the page. */
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -155,6 +200,7 @@
   h2 {
     margin: 44px 0 10px;
     font-size: 1.4rem;
+    font-weight: 600;
   }
 
   h3 {

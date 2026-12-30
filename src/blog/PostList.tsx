@@ -17,10 +17,10 @@ export function PostList({ posts }: { posts: ListedPost[] }) {
   return (
     <ul className="m-0 list-none p-0">
       {posts.map((post) => (
-        <li key={post.slug}>
+        <li key={post.slug} className="group/post">
           <Link
             href={post.href}
-            className="group border-line flex items-baseline gap-4 border-b py-3 no-underline"
+            className="group border-line flex items-baseline gap-4 border-b py-3 no-underline group-last/post:border-b-0"
           >
             <time
               dateTime={post.date}

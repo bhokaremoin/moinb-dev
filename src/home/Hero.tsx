@@ -1,4 +1,5 @@
 import { site } from "@content/site";
+import { CableStart } from "@/background/CableStart";
 import { sectionHref } from "@/routing/site-urls";
 import { ButtonLink } from "@/ui/ButtonLink";
 
@@ -33,11 +34,7 @@ export function Hero() {
       </div>
       <div className="relative">
         <HeroMiniature greeting={site.greeting} />
-        <span
-          data-cable-start
-          aria-hidden="true"
-          className="absolute bottom-[11%] left-1/2"
-        />
+        <CableStart className="bottom-[11%] left-1/2" />
       </div>
     </div>
   );

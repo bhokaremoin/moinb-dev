@@ -35,11 +35,12 @@ Browsers resolve `*.localhost` to your machine, so no `/etc/hosts` changes are n
   the rest is in `src/home/miniature/`: looks in `character.ts`, desk in `workspace.ts`, lab equipment
   in `laboratory.ts`, the space station round it in `station-hull.ts`, and the timing of every move in
   `performance-timeline.ts`.
-- **3D background** (home page): the sky, the cable and the small stations are in `src/background/`.
+- **3D background** (home page, projects page and case studies): the sky, the cable and the small stations are in `src/background/`.
   A project picks its station with `station:` in its frontmatter and a job with `station` in
   `content/site.ts`; the names are in `station-kinds.ts`. To add a kind, name it there, write
   `stations/<name>.ts` and list it in `stations/create-station.ts`. Up to five projects with
-  `featured: true` show on the home page.
+  `featured: true` show on the home page; the projects page shows every case study. The blog has a
+  still CSS version of the same sky (`StillSky.tsx`), with no 3D.
 - **Projects**: `content/projects/*.mdx`. Frontmatter is validated at build time; see
   `velite.config.ts` for every field. Use `<ArchitectureDiagram />` and `<MetricCards />` in the
   body to place the diagram and results; set `caseStudy: false` for archive-only entries.

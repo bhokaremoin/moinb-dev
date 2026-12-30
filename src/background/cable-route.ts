@@ -27,6 +27,8 @@ function pathThroughGap(
   pageWidth: number,
 ): CablePoint[] {
   const gap = to.y - from.y;
+  const startsBesideStation = gap <= 0;
+  if (startsBesideStation) return [];
   if (pageWidth < MIN_WIDTH_WITH_FREE_SPACE && gap > LONG_GAP) {
     const x = pageWidth + OUTSIDE_SCREEN;
     return [

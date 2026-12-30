@@ -7,18 +7,20 @@ import type { BackgroundScene } from "./background-scene";
 type Status = "loading" | "animated" | "still" | "unavailable";
 
 /**
- * The place the home page is in: a sky above a planet, with a cable that runs from Jarvis's lab
- * past the `StationSpot`s of the page. Until it is drawn, or without WebGL, a plain sky shows.
+ * The place a page is in: a sky above a planet, with a cable that runs from the page's `CableStart`
+ * past its `StationSpot`s. Until it is drawn, or without WebGL, a plain sky shows.
  */
-export function PageBackground() {
+export function PageBackground({ children }: { children: React.ReactNode }) {
+  const pageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<Status>("loading");
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const cableStart =
-      document.querySelector<HTMLElement>("[data-cable-start]");
-    if (!canvas || !cableStart) return;
+    const page = pageRef.current;
+    // Next.js keeps the previous page hidden in the document, so look only inside this one.
+    const cableStart = page?.querySelector<HTMLElement>("[data-cable-start]");
+    if (!canvas || !page || !cableStart) return;
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -36,13 +38,14 @@ export function PageBackground() {
       setStatus("unavailable");
     }
 
-    async function loadScene(target: HTMLCanvasElement, start: HTMLElement) {
+    async function loadScene(
+      target: HTMLCanvasElement,
+      start: HTMLElement,
+      stationSpots: HTMLElement[],
+    ) {
       try {
         const { createBackgroundScene } = await import("./background-scene");
         if (isUnmounted) return;
-        const stationSpots = [
-          ...document.querySelectorAll<HTMLElement>("[data-station]"),
-        ];
         scene = createBackgroundScene(
           target,
           { cableStart: start, stationSpots },
@@ -63,7 +66,9 @@ export function PageBackground() {
       }
     }
 
-    void loadScene(canvas, cableStart);
+    void loadScene(canvas, cableStart, [
+      ...page.querySelectorAll<HTMLElement>("[data-station]"),
+    ]);
 
     return () => {
       isUnmounted = true;
@@ -74,20 +79,23 @@ export function PageBackground() {
   }, []);
 
   return (
-    <div
-      aria-hidden="true"
-      className="plain-sky pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh"
-    >
-      {status !== "unavailable" && (
-        <canvas
-          ref={canvasRef}
-          data-testid="page-background"
-          data-status={status}
-          className={`size-full transition-opacity duration-700 ${
-            status === "loading" ? "opacity-0" : "opacity-100"
-          }`}
-        />
-      )}
+    <div ref={pageRef}>
+      <div
+        aria-hidden="true"
+        className="plain-sky pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh"
+      >
+        {status !== "unavailable" && (
+          <canvas
+            ref={canvasRef}
+            data-testid="page-background"
+            data-status={status}
+            className={`size-full transition-opacity duration-700 ${
+              status === "loading" ? "opacity-0" : "opacity-100"
+            }`}
+          />
+        )}
+      </div>
+      {children}
     </div>
   );
 }

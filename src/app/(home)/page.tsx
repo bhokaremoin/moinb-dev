@@ -24,13 +24,12 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <>
-      <PageBackground />
+    <PageBackground>
       <Hero />
       <ExperienceList />
       <FeaturedProjects />
       <LatestPosts />
       <ContactBox />
-    </>
+    </PageBackground>
   );
 }

@@ -136,14 +136,22 @@ for (const size of SCREEN_SIZES) {
       }
 
       if (target.name === "projects" && size.width >= LAPTOP_WIDTH) {
-        test(`projects shows cards side by side`, async ({ page }) => {
+        test(`projects shows each card beside its station, on alternating sides`, async ({
+          page,
+        }) => {
           await page.goto(target.url);
 
           const cards = page.getByRole("main").getByRole("article");
-          const first = await boxOf(cards.nth(0));
-          const second = await boxOf(cards.nth(1));
-          expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
-          expect(second.x).toBeGreaterThanOrEqual(first.x + first.width);
+          const stations = page.locator("[data-station]");
+          for (const index of [0, 1]) {
+            const card = await boxOf(cards.nth(index));
+            const station = await boxOf(stations.nth(index));
+            const [left, right] =
+              index === 0 ? [card, station] : [station, card];
+            expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
+            expect(station.y).toBeLessThan(card.y + card.height);
+            expect(card.y).toBeLessThan(station.y + station.height);
+          }
         });
       }
 
@@ -178,13 +186,13 @@ for (const size of SCREEN_SIZES) {
       }
 
       if (target.name === "case-study" && size.width >= LAPTOP_WIDTH) {
-        test(`case-study screenshot leaves the story above the fold`, async ({
+        test(`case-study station leaves the facts above the fold`, async ({
           page,
         }) => {
           await page.goto(target.url);
 
-          const screenshot = await boxOf(page.locator("main figure").first());
-          expect(screenshot.height).toBeLessThanOrEqual(size.height / 2);
+          const facts = await boxOf(page.locator("main dl"));
+          expect(facts.y + facts.height).toBeLessThanOrEqual(size.height);
         });
       }
     }

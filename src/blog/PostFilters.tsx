@@ -51,10 +51,15 @@ export function PostFilters({ posts }: { posts: FilterablePost[] }) {
       />
       {groupPostsByYear(visiblePosts).map((group) => (
         <section key={group.year} aria-labelledby={`year-${group.year}`}>
-          <h2 id={`year-${group.year}`} className="mt-9 mb-1 text-[1.2rem]">
+          <h2
+            id={`year-${group.year}`}
+            className="mt-10 mb-3 text-[1.4rem] font-semibold"
+          >
             {group.year}
           </h2>
-          <PostList posts={group.posts} />
+          <div className="border-line bg-surface/65 rounded-xl border px-5 py-2 sm:px-6">
+            <PostList posts={group.posts} />
+          </div>
         </section>
       ))}
     </>

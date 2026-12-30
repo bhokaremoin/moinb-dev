@@ -12,7 +12,8 @@ type ArchivedProject = Parameters<typeof projectLink>[0] & {
 
 const HEADER_CELL =
   "border-b border-line py-2 pr-2 text-left font-mono text-[0.7rem] font-medium tracking-[0.08em] text-muted uppercase";
-const BODY_CELL = "border-b border-line py-2.5 pr-2 align-top";
+const BODY_CELL =
+  "border-b border-line py-2.5 pr-2 align-top group-last:border-b-0";
 
 function ArchiveLink({ project }: { project: ArchivedProject }) {
   const link = projectLink(project);
@@ -26,7 +27,7 @@ function ArchiveLink({ project }: { project: ArchivedProject }) {
 
 export function ProjectArchive({ projects }: { projects: ArchivedProject[] }) {
   return (
-    <div className="mt-3 overflow-x-auto">
+    <div className="border-line bg-surface/65 overflow-x-auto rounded-xl border px-5 py-3 backdrop-blur-md">
       <table className="w-full border-collapse text-[0.9rem]">
         <thead>
           <tr>
@@ -38,7 +39,7 @@ export function ProjectArchive({ projects }: { projects: ArchivedProject[] }) {
         </thead>
         <tbody>
           {sortProjectsByDate(projects).map((project) => (
-            <tr key={project.slug}>
+            <tr key={project.slug} className="group">
               <td className={`${BODY_CELL} font-mono text-[0.8rem]`}>
                 {yearOf(project.date)}
               </td>

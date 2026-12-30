@@ -4,6 +4,13 @@ import { ROOT_URL } from "../e2e/hosts";
 import { PAGES, type PageTarget, SCREEN_SIZES, type Theme } from "./targets";
 
 const OUTPUT_DIR = "visual-output";
+const PAGES_WITH_FIXED_BACKGROUND = [
+  "home",
+  "projects",
+  "case-study",
+  "blog",
+  "post",
+];
 
 async function openWithTheme(page: Page, target: PageTarget, theme: Theme) {
   // The cookie is how a returning visitor's choice arrives; the head script applies it before paint.
@@ -62,15 +69,23 @@ for (const size of SCREEN_SIZES) {
             test.slow();
             await waitForMiniature(page);
           }
+          if (["projects", "case-study"].includes(target.name)) {
+            test.slow();
+            await expect(page.getByTestId("page-background")).toHaveAttribute(
+              "data-status",
+              "animated",
+              { timeout: 20_000 },
+            );
+          }
           await page.screenshot({
             path: `${OUTPUT_DIR}/${target.name}/${size.name}-${theme}.png`,
             fullPage: true,
             animations: "disabled",
           });
-          if (target.name === "home") {
+          if (PAGES_WITH_FIXED_BACKGROUND.includes(target.name)) {
             await captureEveryScreen(
               page,
-              `${OUTPUT_DIR}/home/${size.name}-${theme}-screen`,
+              `${OUTPUT_DIR}/${target.name}/${size.name}-${theme}-screen`,
             );
           }
         });

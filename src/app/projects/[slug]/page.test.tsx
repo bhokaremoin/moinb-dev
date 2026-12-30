@@ -1,7 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import CaseStudyPage, { generateMetadata, generateStaticParams } from "./page";
+
+// Needs WebGL, which jsdom lacks; it has its own tests.
+vi.mock("@/background/PageBackground", () => ({
+  PageBackground: ({ children }: { children: React.ReactNode }) => children,
+}));
 
 async function renderCaseStudy(slug: string) {
   render(
@@ -36,6 +41,15 @@ describe("CaseStudyPage", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "DevUtility: clipboard history and snippets, one shortcut away",
     );
+  });
+
+  it("shows the project's own station", async () => {
+    await renderCaseStudy("adaptive-traffic-signal");
+
+    const stations = document.querySelectorAll("[data-station]");
+    expect(
+      [...stations].map((spot) => spot.getAttribute("data-station")),
+    ).toEqual(["traffic"]);
   });
 
   it("offers live and source links only when they exist", async () => {
