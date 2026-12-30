@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import {
+  PHASE_DEVELOPMENT_SERVER,
+  PHASE_PRODUCTION_BUILD,
+} from "next/constants";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -13,13 +17,14 @@ const nextConfig: NextConfig = {
   },
 };
 
-const isDev = process.argv.includes("dev");
-const isBuild = process.argv.includes("build");
-
 // Velite compiles content/ into .velite/ before Next starts. Its webpack plugin doesn't run
 // under Turbopack, so it is started here instead; the env flag stops Next's worker processes,
 // which re-load this file, from starting it again.
-export default async function createNextConfig(): Promise<NextConfig> {
+export default async function createNextConfig(
+  phase: string,
+): Promise<NextConfig> {
+  const isDev = phase === PHASE_DEVELOPMENT_SERVER;
+  const isBuild = phase === PHASE_PRODUCTION_BUILD;
   if ((isDev || isBuild) && !process.env.VELITE_STARTED) {
     process.env.VELITE_STARTED = "1";
     const { build } = await import("velite");

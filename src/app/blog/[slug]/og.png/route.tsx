@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 
 import { posts } from "#site/content";
+import { postStaticParams } from "@/blog/post-static-params";
 import { formatLongDate } from "@/content/format-date";
 import { renderOgCard } from "@/seo/og-card";
 
 export function generateStaticParams() {
-  return posts.map((post) => ({ slug: post.slug }));
+  return postStaticParams(posts);
 }
 
 export async function GET(
