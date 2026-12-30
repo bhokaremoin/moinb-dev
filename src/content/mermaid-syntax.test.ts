@@ -12,6 +12,42 @@ function arrowsDrawn(source: string): number {
   return [...renderMermaidSVG(source).matchAll(/class="edge"/g)].length;
 }
 
+type Point = { x: number; y: number };
+
+/** Arrows with an end that touches neither side of its rectangular box, as "from-to". */
+function looseArrows(source: string): string[] {
+  const svg = renderMermaidSVG(source);
+  const boxes = new Map(
+    [
+      ...svg.matchAll(
+        /<g class="node" data-id="([^"]+)"[^>]*>\s*<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g,
+      ),
+    ].map(([, id, ...sides]) => [id, sides.map(Number)]),
+  );
+  const touches = ({ x, y }: Point, id: string) => {
+    const [left, top, width, height] = boxes.get(id)!;
+    return (
+      x >= left - 1 &&
+      x <= left + width + 1 &&
+      y >= top - 1 &&
+      y <= top + height + 1
+    );
+  };
+  return [
+    ...svg.matchAll(
+      /class="edge" data-from="([^"]+)" data-to="([^"]+)"[^>]* points="([^"]+)"/g,
+    ),
+  ]
+    .filter(([, from, to, points]) => {
+      const path = points.split(" ").map((point) => {
+        const [x, y] = point.split(",").map(Number);
+        return { x, y };
+      });
+      return !touches(path[0], from) || !touches(path.at(-1)!, to);
+    })
+    .map(([, from, to]) => `${from}-${to}`);
+}
+
 function expectDrawn(source: string, texts: string[]) {
   const svg = renderMermaidSVG(source);
   for (const text of texts) {
@@ -45,22 +81,24 @@ describe("assertDrawable accepts what the renderer draws in full", () => {
     expect(arrowsDrawn(source)).toBe(arrowCount);
   });
 
-  it("flowchart: comments, nested subgraphs and links between them", () => {
+  it("flowchart: side-by-side subgraphs, with every arrow touching its boxes", () => {
     const source = lines(
       "%% a comment",
       "graph TD",
-      "subgraph outer [Outer]",
+      "subgraph public [Public subnet]",
       "  direction LR",
-      "  subgraph inner",
-      "    B[Bee]",
-      "  end",
-      "  B --> C",
+      "  ALB[Load balancer]",
       "end",
-      "A --> B",
+      "subgraph private",
+      "  ECS[Task] --> RDS[Database]",
+      "end",
+      "User --> ALB",
+      "ALB --> ECS",
     );
 
     expect(() => assertDrawable(source)).not.toThrow();
-    expect(arrowsDrawn(source)).toBe(2);
+    expect(arrowsDrawn(source)).toBe(3);
+    expect(looseArrows(source)).toEqual([]);
   });
 
   it("sequence diagrams", () => {
@@ -190,21 +228,19 @@ describe("assertDrawable names the line the renderer would skip or misread", () 
     expect(arrowsDrawn(source)).toBe(2);
   });
 
-  it("flowchart: a label repeated in an outer subgraph", () => {
+  it("flowchart: a subgraph inside another, whose arrows can come loose", () => {
     expect(() =>
       assertDrawable(
         lines(
-          ...[
-            "flowchart LR",
-            "subgraph outer",
-            "subgraph inner",
-            "B[Bee]",
-            "end",
-          ],
-          ...["B[Bee] --> C", "end"],
+          "flowchart LR",
+          "subgraph vpc",
+          "subgraph public",
+          "A",
+          "end",
+          "end",
         ),
       ),
-    ).toThrow("write just B here");
+    ).toThrow('"subgraph public": groups can\'t be nested');
   });
 
   it("flowchart: an arrow to a whole subgraph", () => {
@@ -234,7 +270,7 @@ describe("assertDrawable names the line the renderer would skip or misread", () 
           "end",
         ),
       ),
-    ).toThrow("blocks can't be nested");
+    ).toThrow("groups can't be nested");
   });
 
   it("state: a state that contains others, whose arrows can come loose", () => {

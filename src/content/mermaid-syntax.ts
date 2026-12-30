@@ -1,8 +1,10 @@
 /**
  * beautiful-mermaid silently skips what it can't read, which would publish a diagram with missing
  * arrows. These rules accept only lines it draws in full, so anything else fails the build. Groups
- * are its weak spot: states inside states and blocks inside blocks are left out on purpose.
+ * are its weak spot, so a group inside another is left out on purpose for every type.
  */
+
+type OpenGroup = { openingLine: string };
 
 type NameUse = { id: string; label?: string };
 
@@ -154,22 +156,17 @@ function assertNotSubgraphs(names: NameUse[], body: string[]) {
 /** The renderer leaves a node where it first appears, so a later subgraph wouldn't contain it. */
 function assertNodesBelong(
   names: NameUse[],
-  openGroups: number[],
-  firstGroups: Map<string, number[]>,
+  openGroup: OpenGroup | undefined,
+  firstGroups: Map<string, OpenGroup | undefined>,
 ) {
-  for (const { id, label } of names) {
-    const firstGroup = firstGroups.get(id) ?? [...openGroups];
-    firstGroups.set(id, firstGroup);
-    if (!openGroups.every((group, depth) => firstGroup[depth] === group)) {
+  for (const { id } of names) {
+    if (!firstGroups.has(id)) {
+      firstGroups.set(id, openGroup);
+    }
+    if (openGroup && firstGroups.get(id) !== openGroup) {
       throw new Error(
         `declare ${id} inside its subgraph before using it elsewhere`,
       );
-    }
-    // A labelled mention joins every subgraph it appears in, which draws the node twice.
-    const isInOuterGroup =
-      openGroups.length > 0 && openGroups.length < firstGroup.length;
-    if (label && isInOuterGroup) {
-      throw new Error(`write just ${id} here; its label is already set`);
     }
   }
 }
@@ -186,14 +183,13 @@ function assertSequenceOrder(line: string, hasMessage: boolean) {
 }
 
 function assertLinesDrawable(rules: LineRules, body: string[]) {
-  const openGroups: { line: string; number: number }[] = [];
-  const labels = new Map<string, string | undefined>();
-  const firstGroups = new Map<string, number[]>();
+  let openGroup: OpenGroup | undefined;
   let hasMessage = false;
+  const labels = new Map<string, string | undefined>();
+  const firstGroups = new Map<string, OpenGroup | undefined>();
 
-  const checkLine = (line: string, lineNumber: number) => {
-    const isInGroup = openGroups.length > 0;
-    const matches = (patterns: RegExp[]) =>
+  const checkLine = (line: string) => {
+    const matches = (patterns: RegExp[] = []) =>
       patterns.some((pattern) => pattern.test(line));
 
     if (rules === SEQUENCE_DIAGRAM) {
@@ -201,19 +197,17 @@ function assertLinesDrawable(rules: LineRules, body: string[]) {
       hasMessage ||= MESSAGE.test(line);
     }
     if (rules.groups?.opens.test(line)) {
-      if (isInGroup && rules === SEQUENCE_DIAGRAM) {
-        throw new Error(
-          "blocks can't be nested, as their titles would overlap",
-        );
+      if (openGroup) {
+        throw new Error("groups can't be nested; put them side by side");
       }
-      openGroups.push({ line, number: lineNumber });
+      openGroup = { openingLine: line };
       return;
     }
-    if (isInGroup && rules.groups?.closes.test(line)) {
-      openGroups.pop();
+    if (openGroup && rules.groups?.closes.test(line)) {
+      openGroup = undefined;
       return;
     }
-    if (isInGroup && matches(rules.groups?.inside ?? [])) {
+    if (openGroup && matches(rules.groups?.inside)) {
       return;
     }
     if (rules.groups?.closes.test(line) || !matches(rules.statements)) {
@@ -225,21 +219,21 @@ function assertLinesDrawable(rules: LineRules, body: string[]) {
     assertLabelledFirst(names, labels);
     if (rules === FLOWCHART) {
       assertNotSubgraphs(names, body);
-      const groupNumbers = openGroups.map((group) => group.number);
-      assertNodesBelong(names, groupNumbers, firstGroups);
+      assertNodesBelong(names, openGroup, firstGroups);
     }
   };
 
-  body.forEach((line, lineNumber) => {
+  for (const line of body) {
     try {
-      checkLine(line, lineNumber);
+      checkLine(line);
     } catch (cause) {
       throw new Error(`"${line}": ${(cause as Error).message}`, { cause });
     }
-  });
-  const unclosed = openGroups.at(-1);
-  if (unclosed) {
-    throw new Error(`"${unclosed.line}" is never closed`);
+  }
+  if (openGroup) {
+    throw new Error(
+      `"${(openGroup as OpenGroup).openingLine}" is never closed`,
+    );
   }
 }
 

@@ -6,6 +6,8 @@ import { visit } from "unist-util-visit";
 import { assertDrawable } from "./mermaid-syntax";
 
 const EMPTY_SUBGRAPH = /<g class="subgraph"[^>]*>\s*<rect [^>]*width="0"/;
+const BROKEN_POSITION =
+  / (?:x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|points|d|viewBox|transform)="[^"]*(?:NaN|Infinity)/;
 
 function titleOf(block: Code): string {
   const title = /title="([^"]+)"/.exec(block.meta ?? "")?.[1];
@@ -52,6 +54,11 @@ function drawDiagram(source: string, title: string, position: number): string {
   }
   if (EMPTY_SUBGRAPH.test(svg)) {
     throw new Error(`Diagram "${title}" has an empty subgraph`);
+  }
+  if (BROKEN_POSITION.test(svg)) {
+    throw new Error(
+      `Diagram "${title}" has parts with no position; remove arrows from a box to itself, or try another direction`,
+    );
   }
   return prefixIds(
     fixStartArrows(removeRendererStyles(svg)),

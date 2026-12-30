@@ -41,8 +41,8 @@ Browsers resolve `*.localhost` to your machine, so no `/etc/hosts` changes are n
   filename with ` ```ts title="file.ts" `; use `<Callout>` for asides.
   Images go in `content/posts/images/<slug>/` as `![alt](./images/<slug>/x.webp "caption")`, each in its
   own paragraph. A ` ```mermaid title="..." ` block becomes a diagram (flowchart, sequence or
-  state). Put spaces around arrows and declare a subgraph's nodes inside it. States
-  inside states and blocks inside blocks aren't supported; the build names any line it can't draw.
+  state). Put spaces around arrows and declare a subgraph's nodes inside it. Groups inside
+  groups (subgraphs, states, sequence blocks) aren't supported; the build names any line it can't draw.
   `content/sample-posts/` is test data: the test commands build it instead of `content/posts/`.
 - **/now and /uses**: `content/pages/*.mdx`
 - **Résumé**: `resumeUrl` in `content/site.ts`. It links to Google Drive because the PDF has a

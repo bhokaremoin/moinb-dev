@@ -97,4 +97,17 @@ describe("remarkMermaidDiagrams", () => {
 
     expect(() => transform({ value: emptySubgraph })).toThrow("empty subgraph");
   });
+
+  it("rejects a diagram the renderer gives no position", () => {
+    const arrowToItself =
+      "flowchart LR\n  subgraph edge\n  A\n  end\n  B <--> B";
+
+    expect(() => transform({ value: arrowToItself })).toThrow("no position");
+  });
+
+  it("accepts NaN as a label", () => {
+    const [diagram] = transform({ value: "flowchart LR\n  A[NaN] --> B" });
+
+    expect(attribute(diagram, "svg")).toContain("NaN");
+  });
 });
