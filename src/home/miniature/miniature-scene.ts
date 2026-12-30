@@ -173,26 +173,29 @@ export function createMiniatureScene(
     renderer.render(scene, camera);
   }
 
-  const loop = createAnimationLoop((frameSeconds) => {
-    secondsElapsed += frameSeconds;
+  const loop = createAnimationLoop(
+    (frameSeconds) => {
+      secondsElapsed += frameSeconds;
 
-    secondsSinceGreeting += frameSeconds;
+      secondsSinceGreeting += frameSeconds;
 
-    const isAtWork = secondsSinceGreeting >= greetingSeconds(greetingKind);
-    if (isAtWork) secondsTyping += frameSeconds;
-    if (isAtWork && shouldGreetAgain) {
-      shouldGreetAgain = false;
-      greetingKind = "again";
-      secondsSinceGreeting = 0;
-    }
+      const isAtWork = secondsSinceGreeting >= greetingSeconds(greetingKind);
+      if (isAtWork) secondsTyping += frameSeconds;
+      if (isAtWork && shouldGreetAgain) {
+        shouldGreetAgain = false;
+        greetingKind = "again";
+        secondsSinceGreeting = 0;
+      }
 
-    const performance = performanceAt(secondsSinceGreeting, greetingKind);
-    if (isWaving !== performance.waving > 0) {
-      isWaving = !isWaving;
-      onGreetingChange(isWaving);
-    }
-    draw(performance);
-  });
+      const performance = performanceAt(secondsSinceGreeting, greetingKind);
+      if (isWaving !== performance.waving > 0) {
+        isWaving = !isWaving;
+        onGreetingChange(isWaving);
+      }
+      draw(performance);
+    },
+    { hasGraphicsCard: !isSimplified },
+  );
 
   const resizeObserver = new ResizeObserver(resizeToCanvas);
   resizeObserver.observe(canvas);
