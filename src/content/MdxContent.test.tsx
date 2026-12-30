@@ -26,6 +26,27 @@ describe("MdxContent", () => {
     expect(screen.getByRole("note")).toHaveTextContent("Short version:");
   });
 
+  it("renders an image with its caption and size", () => {
+    render(<MdxContent code={restToTrpc.content} />);
+
+    const image = screen.getByRole("img", { name: /An editor window/ });
+    expect(image).toHaveAttribute("width", "1200");
+    expect(image).toHaveAttribute("height", "640");
+    expect(image.closest("figure")).toHaveTextContent(
+      "The routes left after the first week",
+    );
+    expect(image.closest("p")).toBeNull();
+  });
+
+  it("renders a mermaid block as a labelled drawing", () => {
+    render(<MdxContent code={restToTrpc.content} />);
+
+    const diagram = screen.getByRole("img", {
+      name: "How a request reached the API during the migration",
+    });
+    expect(diagram.querySelector("svg")).toHaveTextContent("tRPC router");
+  });
+
   it("renders components supplied by the page in place of MDX tags", () => {
     render(
       <MdxContent

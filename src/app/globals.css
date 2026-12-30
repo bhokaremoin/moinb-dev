@@ -169,6 +169,70 @@
   }
 }
 
+/* Scroll cue: the covers scroll with the content and hide the edge shadows until more of it is
+   hidden on that side. */
+.code-block pre,
+.mermaid-diagram {
+  --scroll-surface: var(--code-bg);
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--scroll-surface) 30%, transparent) left /
+      40px 100% no-repeat local,
+    linear-gradient(to left, var(--scroll-surface) 30%, transparent) right /
+      40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.25), transparent)
+      left / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.25), transparent)
+      right / 14px 100% no-repeat scroll,
+    var(--scroll-surface);
+}
+
+.article-figure {
+  margin: 28px 0;
+
+  img {
+    background: var(--surface);
+  }
+
+  figcaption {
+    max-width: 65ch;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  &:has(> img) {
+    max-width: 65ch;
+  }
+}
+
+/* The names on the left are the ones beautiful-mermaid's drawings refer to. */
+.mermaid-diagram {
+  --scroll-surface: var(--bg);
+  --_text: var(--fg);
+  --_text-sec: var(--muted);
+  --_text-muted: var(--muted);
+  --_text-faint: var(--muted);
+  --_line: var(--muted);
+  --_arrow: var(--muted);
+  --_node-fill: var(--surface);
+  --_node-stroke: var(--muted);
+  --_group-fill: var(--code-bg);
+  --_group-hdr: var(--code-bg);
+  --_inner-stroke: var(--line);
+  --_key-badge: var(--accent-soft);
+  width: fit-content;
+  min-width: min(65ch, 100%);
+  max-width: 100%;
+
+  svg {
+    display: block;
+    max-width: none;
+    margin-inline: auto;
+    font-family: var(--font-sans);
+  }
+}
+
 /* Code blocks from rehype-pretty-code. Shiki emits both themes as --shiki-light/--shiki-dark on
    each token; the active one follows the same rules as the colour tokens above. */
 .code-block {
@@ -189,21 +253,8 @@
 
   pre {
     margin: 0;
-    overflow-x: auto;
     padding: 14px;
     font: 13px/1.6 var(--font-mono);
-    /* Scroll cue: the code-coloured covers scroll with the code and hide the edge shadows
-       until more code is hidden on that side. */
-    background:
-      linear-gradient(to right, var(--code-bg) 30%, transparent) left / 40px
-        100% no-repeat local,
-      linear-gradient(to left, var(--code-bg) 30%, transparent) right / 40px
-        100% no-repeat local,
-      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.25), transparent)
-        left / 14px 100% no-repeat scroll,
-      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.25), transparent)
-        right / 14px 100% no-repeat scroll,
-      var(--code-bg);
   }
 }
 

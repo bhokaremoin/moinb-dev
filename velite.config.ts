@@ -2,7 +2,15 @@ import { writeFile } from "node:fs/promises";
 
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
-import { defineCollection, defineConfig, s } from "velite";
+import {
+  defineCollection,
+  defineConfig,
+  remarkCopyLinkedFiles,
+  s,
+} from "velite";
+
+import { remarkMermaidDiagrams } from "./src/content/remark-mermaid-diagrams";
+import { remarkPostImages } from "./src/content/remark-post-images";
 
 /** `projects/ledgerly` → `ledgerly`: slugs are public paths within their section. */
 function slugFromPath(path: string): string {
@@ -83,15 +91,15 @@ const pages = defineCollection({
     })),
 });
 
+const publicAssets = {
+  assets: "public/static",
+  base: "/static/",
+  name: "[name]-[hash:6].[ext]",
+} as const;
+
 export default defineConfig({
   root: "content",
-  output: {
-    data: ".velite",
-    assets: "public/static",
-    base: "/static/",
-    name: "[name]-[hash:6].[ext]",
-    clean: true,
-  },
+  output: { ...publicAssets, data: ".velite", clean: true },
   collections: { projects, posts, pages },
   // A tiny slug list for the proxy, so it can 404 unknown slugs without bundling all content.
   complete: async ({ projects, posts }) => {
@@ -107,6 +115,14 @@ export default defineConfig({
     );
   },
   mdx: {
+    // Velite copies images before custom plugins run; remarkPostImages needs the original paths, so
+    // the copying is listed here after it.
+    copyLinkedFiles: false,
+    remarkPlugins: [
+      remarkMermaidDiagrams,
+      remarkPostImages,
+      [remarkCopyLinkedFiles, publicAssets],
+    ],
     rehypePlugins: [
       rehypeSlug,
       [
