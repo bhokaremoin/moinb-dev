@@ -18,6 +18,19 @@ async function openWithTheme(page: Page, target: PageTarget, theme: Theme) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** The miniature loads only once it is on screen, which on phones means after scrolling. */
+async function waitForMiniature(page: Page) {
+  await page
+    .getByRole("img", { name: /3D miniature of Jarvis/ })
+    .scrollIntoViewIfNeeded();
+  await expect(
+    page.getByRole("button", { name: "Wave hello again" }),
+  ).toBeVisible({ timeout: 20_000 });
+  // Let the intro finish, so the desk and monitors are in the picture.
+  await page.waitForTimeout(8000);
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
 for (const size of SCREEN_SIZES) {
   test.describe(size.name, () => {
     test.use({ viewport: { width: size.width, height: size.height } });
@@ -26,6 +39,7 @@ for (const size of SCREEN_SIZES) {
       for (const target of PAGES) {
         test(`${target.name} ${theme}`, async ({ page }) => {
           await openWithTheme(page, target, theme);
+          if (target.name === "home") await waitForMiniature(page);
           await page.screenshot({
             path: `${OUTPUT_DIR}/${target.name}/${size.name}-${theme}.png`,
             fullPage: true,

@@ -19,6 +19,7 @@ if they change there, change them here.
 | `--code-bg`     | `#f0f2f6` | `#1a1d25` | code blocks                    |
 
 - Does every colour on the page come from this table (no stray greys, pure black or pure white)?
+  The hero miniature is an illustration with its own colours.
 - Is the accent used only for links, focus rings, the active nav item and small highlights?
 - Is all text clearly readable against its background (WCAG AA: 4.5:1 body, 3:1 large text)?
 
@@ -55,6 +56,7 @@ if they change there, change them here.
 ## Each page's purpose
 
 - **home:** name, role and the call to action are visible without scrolling on a laptop.
+  The miniature is not cut off, and its speech bubble does not cover its face.
 - **now / uses:** easy to scan; the page heading says what the page is.
 - **projects:** each project's name, one-line summary and stack are scannable side by side.
 - **case-study:** the title, summary and key facts come before the long text.
