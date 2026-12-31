@@ -2,7 +2,7 @@ import { site } from "@content/site";
 import { ButtonLink } from "@/ui/ButtonLink";
 import { CopyButton } from "@/ui/CopyButton";
 
-import { StationSpot } from "./background/StationSpot";
+import { StationSpot } from "@/background/StationSpot";
 
 export function ContactBox() {
   return (

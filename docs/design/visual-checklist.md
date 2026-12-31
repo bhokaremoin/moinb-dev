@@ -60,8 +60,9 @@ if they change there, change them here.
   Every job and featured project has its own station, joined by the cable; stations never touch text.
   Text stays easy to read over the sky and the planet, by day and by night.
 - **now / uses:** easy to scan; the page heading says what the page is.
-- **projects:** each project's name, one-line summary and stack are scannable side by side.
-- **case-study:** the title, summary and key facts come before the long text.
+- **projects:** each project's name, one-line summary and stack are scannable, with its station beside it
+  (above it on phones); the cable crosses no text.
+- **case-study:** the station stands beside the title and the cable does not cross it; the title, summary and key facts come before the long text.
 - **blog:** post titles and dates are scannable; the newest is first.
 - **post:** comfortable reading width; code blocks are readable and don't overflow.
 - **not-found:** says the page is missing and offers clear ways back.

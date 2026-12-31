@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import ProjectsPage, { metadata } from "./page";
+
+// Needs WebGL, which jsdom lacks; it has its own tests.
+vi.mock("@/background/PageBackground", () => ({
+  PageBackground: ({ children }: { children: React.ReactNode }) => children,
+}));
 
 describe("ProjectsPage", () => {
   it("introduces the projects", () => {

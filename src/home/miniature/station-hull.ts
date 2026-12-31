@@ -10,14 +10,14 @@ import {
   Vector3,
 } from "three";
 
-import { mergeMeshes } from "../scene-kit/merge-meshes";
+import { mergeMeshes } from "@/scene-kit/merge-meshes";
 import {
   ball,
   cylinder,
   glowing,
   metal,
   roundedBox,
-} from "../scene-kit/mesh-builders";
+} from "@/scene-kit/mesh-builders";
 
 const COLORS = {
   shell: "#c3cbe0",

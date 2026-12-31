@@ -3,7 +3,7 @@ import Link from "next/link";
 type NeighbourLink = { label: string; title: string; href: string };
 
 const LINK_CLASS =
-  "rounded-lg border border-line p-3.5 no-underline hover:border-accent";
+  "rounded-lg border border-line bg-surface/65 p-3.5 no-underline backdrop-blur-md hover:border-accent";
 
 function Neighbour({
   link,

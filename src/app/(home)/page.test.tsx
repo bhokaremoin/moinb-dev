@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import HomePage, { metadata } from "./page";
 
 // Needs WebGL, which jsdom lacks; it has its own tests.
-vi.mock("@/home/background/PageBackground", () => ({
-  PageBackground: () => null,
+vi.mock("@/background/PageBackground", () => ({
+  PageBackground: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock("@/home/miniature/HeroMiniature", () => ({
   HeroMiniature: () => null,

@@ -12,7 +12,7 @@ import {
 import { remarkMermaidDiagrams } from "./src/content/remark-mermaid-diagrams";
 import { remarkPostImages } from "./src/content/remark-post-images";
 
-import { STATION_KINDS } from "./src/home/background/station-kinds";
+import { STATION_KINDS } from "./src/background/station-kinds";
 
 /** `projects/ledgerly` → `ledgerly`: slugs are public paths within their section. */
 function slugFromPath(path: string): string {

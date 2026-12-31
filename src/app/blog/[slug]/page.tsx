@@ -71,7 +71,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   return (
     <article>
       <BackLink href={sectionPath("blog")}>← All posts</BackLink>
-      <h1 className="mt-4 text-[clamp(1.9rem,5vw,2.6rem)] tracking-[-0.015em]">
+      <h1 className="mt-4 text-[clamp(1.9rem,5vw,2.6rem)] font-bold tracking-[-0.02em]">
         {post.title}
       </h1>
       <div className="text-muted mt-3.5 flex flex-wrap gap-x-[18px] gap-y-2 font-mono text-[0.8rem]">

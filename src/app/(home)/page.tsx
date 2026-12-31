@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { site } from "@content/site";
-import { PageBackground } from "@/home/background/PageBackground";
+import { PageBackground } from "@/background/PageBackground";
 import { ContactBox } from "@/home/ContactBox";
 import { ExperienceList } from "@/home/ExperienceList";
 import { FeaturedProjects } from "@/home/FeaturedProjects";
@@ -24,13 +24,12 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <>
-      <PageBackground />
+    <PageBackground>
       <Hero />
       <ExperienceList />
       <FeaturedProjects />
       <LatestPosts />
       <ContactBox />
-    </>
+    </PageBackground>
   );
 }

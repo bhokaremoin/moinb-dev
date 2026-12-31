@@ -23,7 +23,7 @@ import { updateVisit } from "./station-visit";
 import { createStation } from "./stations/create-station";
 
 const MAX_PIXEL_RATIO = 1.5;
-const SIMPLIFIED_PIXEL_RATIO = 0.5;
+const SIMPLIFIED_PIXEL_RATIO = 0.75;
 const FIELD_OF_VIEW = 20;
 /** At depth 0 the scene moves exactly with the page: this many pixels are one unit. */
 const PIXELS_PER_UNIT = 100;
@@ -49,7 +49,6 @@ export type BackgroundScene = {
 };
 
 type PageMarkers = {
-  /** Where the cable leaves Jarvis's lab. */
   cableStart: HTMLElement;
   stationSpots: HTMLElement[];
 };
@@ -242,7 +241,10 @@ export function createBackgroundScene(
 
   let isPlaying = false;
   const drawStill = () => draw(0, true);
-  const loop = createAnimationLoop((frameSeconds) => draw(frameSeconds, false));
+  const loop = createAnimationLoop(
+    (frameSeconds) => draw(frameSeconds, false),
+    { hasGraphicsCard: !isSimplified },
+  );
   const pageObserver = new ResizeObserver(() => {
     measurePage();
     if (!isPlaying) drawStill();
@@ -250,6 +252,8 @@ export function createBackgroundScene(
   // The body changes height when text reflows; the canvas when only the window does.
   pageObserver.observe(document.body);
   pageObserver.observe(canvas);
+  // Filters hide and show spots, sometimes without changing the height of the page.
+  for (const spot of stationSpots) pageObserver.observe(spot);
   const stopWatchingDaylight = watchDaylight(() => {
     if (!isPlaying) drawStill();
   });

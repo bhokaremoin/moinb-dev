@@ -11,7 +11,7 @@ export function PageIntro({
   return (
     <header>
       <p className="eyebrow">{eyebrow}</p>
-      <h1 className="text-[clamp(1.9rem,5vw,2.6rem)] tracking-[-0.015em]">
+      <h1 className="text-[clamp(2rem,6vw,3rem)] font-bold tracking-[-0.02em]">
         {title}
       </h1>
       <p className="text-muted mt-3 max-w-[65ch]">{intro}</p>

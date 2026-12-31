@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 
+import type { StationKind } from "@/background/station-kinds";
 import { FilterChips } from "@/ui/FilterChips";
 
-import { ProjectCard } from "./ProjectCard";
 import { projectTypes } from "./project-queries";
+import { ProjectWithStation, stationSideAt } from "./ProjectWithStation";
 
 const ALL_TYPES = "All";
 
@@ -15,6 +16,7 @@ type FilterableProject = {
   summary: string;
   type: string;
   stack: string[];
+  station: StationKind;
   href: string;
 };
 
@@ -39,14 +41,20 @@ export function ProjectFilters({
         selected={selectedType}
         onSelect={setSelectedType}
       />
-      <div className="grid gap-4 lg:grid-cols-2">
-        {visibleProjects.map((project) => (
-          <ProjectCard
-            key={project.slug}
-            project={project}
-            href={project.href}
-          />
-        ))}
+      <div className="mt-10 grid gap-12 sm:gap-20">
+        {projects.map((project) => {
+          const position = visibleProjects.indexOf(project);
+          // Hidden, not removed: the background only knows the stations the page started with.
+          return (
+            <ProjectWithStation
+              key={project.slug}
+              project={project}
+              href={project.href}
+              stationSide={stationSideAt(position)}
+              isHidden={position === -1}
+            />
+          );
+        })}
       </div>
     </>
   );

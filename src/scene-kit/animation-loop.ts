@@ -9,6 +9,7 @@ export type AnimationLoop = { play: () => void; pause: () => void };
 /** Calls `drawFrame` with the seconds since the previous frame, and rests on slow devices. */
 export function createAnimationLoop(
   drawFrame: (frameSeconds: number) => void,
+  { hasGraphicsCard }: { hasGraphicsCard: boolean },
 ): AnimationLoop {
   let frameRequest: number | undefined;
   let restTimer: number | undefined;
@@ -21,7 +22,7 @@ export function createAnimationLoop(
 
   function advanceFrame(nowMs: number) {
     const msSincePreviousFrame = nowMs - (previousFrameMs ?? nowMs);
-    const restMs = restAfterFrame(msSincePreviousFrame);
+    const restMs = restAfterFrame(msSincePreviousFrame, { hasGraphicsCard });
     if (restMs > 0 && !hasRested) {
       hasRested = true;
       restTimer = window.setTimeout(requestFrame, restMs);

@@ -1,4 +1,4 @@
-/** Every small 3D scene that can stand beside something on the home page. */
+/** Every small 3D scene that can stand beside something on a page. */
 export const STATION_KINDS = [
   "visual-testing",
   "servers",
