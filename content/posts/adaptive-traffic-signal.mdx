@@ -1,0 +1,152 @@
+---
+title: My adaptive traffic signal gave every lane 30 seconds
+date: 2027-01-02
+tags: [college projects, computer vision]
+til: false
+summary: A college project that counts vehicles with YOLOv7 to set the green time, and why its own demo ended up like a fixed signal.
+---
+
+You are waiting at a red light. Your lane is full, and the lane that has the green light is empty. The timings are fixed, so you just wait.
+
+From August to December 2022, at IIIT Pune, I worked on a college project about this. What if the signal looked at how many vehicles are in each lane, and decided the green time from that?
+
+This post goes through how it works: what happens to a photo before the model sees it, what the model gives back, how the count becomes a green time, and where it goes wrong.
+
+## The full flow
+
+It is a Python notebook. It takes four photos, one for each lane, and prints a table of green and red times.
+
+```mermaid title="From four lane photos to signal timings"
+flowchart TD
+  photos[Photo of each lane] --> prepare[Resize and pad to 640 x 640]
+  prepare --> model[YOLOv7-tiny in ONNX Runtime]
+  model --> rows[One row per detection]
+  rows --> count[Count the rows]
+  rows --> boxes[Draw the boxes]
+  count --> green[Pick the green time]
+  green --> red[Add up the red time]
+```
+
+There are only four libraries: ONNX Runtime to run the model, OpenCV and NumPy to prepare the image, and Pillow to show the result. The model is a single 25 MB `.onnx` file, so the notebook does not need PyTorch or the YOLOv7 code.
+
+## Preparing the photo
+
+The model accepts only one input shape: `[1, 3, 640, 640]`. That is one image, three colour channels, 640 by 640 pixels.
+
+If you simply stretch a wide photo into a square, all the cars become thin and tall. So the photo is resized with its proportions kept, and the space left over is filled with grey. This is called letterboxing.
+
+```py
+r = min(new_shape[0] / shape[0], new_shape[1] / shape[1])
+new_unpad = int(round(shape[1] * r)), int(round(shape[0] * r))
+dw, dh = new_shape[1] - new_unpad[0], new_shape[0] - new_unpad[1]
+```
+
+For a 1280 x 720 photo, `r` is 0.5. The photo becomes 640 x 360, with 140 pixels of grey above and below. My test photos were 700 x 700, already square, so they only got smaller and needed no grey.
+
+Then come three small steps:
+
+1. Change the colour order from BGR to RGB, because OpenCV reads images as BGR.
+2. Move the channels to the front, as the model wants channels, height, width.
+3. Divide by 255, so every value is between 0 and 1.
+
+## What the model gives back
+
+YOLOv7-tiny checks 25,200 possible boxes in every image, and most of them are empty road. Two filters clean this up, and both are inside the ONNX file itself:
+
+- **Score:** a box needs a score of at least 0.35 to stay.
+- **Overlap:** if two boxes of the same class overlap by more than 0.65 (intersection over union), only the better one stays. This is non-maximum suppression.
+
+What comes out is one row per detection:
+
+```py
+batch_id, x0, y0, x1, y1, cls_id, score
+```
+
+The box positions are for the 640 x 640 image, so before drawing them the code removes the padding and divides by the same ratio `r`.
+
+```py
+box -= np.array(dwdh*2)
+box /= ratio
+```
+
+And the vehicle count is just the number of rows:
+
+```py
+return len(outputs), img2
+```
+
+This is the output for the four photos, with the count of each lane. I have blurred the number plates.
+
+![Four traffic camera photos in a grid, with a yellow box around each detected vehicle and the count of each lane](./images/adaptive-traffic-signal/four-lanes.webp "The four lanes with every detection boxed")
+
+## From count to green time
+
+There are three levels.
+
+```mermaid title="How a lane gets its green time"
+flowchart TD
+  count[Vehicles in the lane] --> low{Fewer than 3?}
+  low -->|Yes| short[15 seconds]
+  low -->|No| medium{Fewer than 10?}
+  medium -->|Yes| normal[30 seconds]
+  medium -->|No| long[50 seconds]
+```
+
+Only one lane goes at a time, so the red time of a lane is the green time of the other three added together. In code, that is the full cycle minus its own green time.
+
+```py
+for i in laneGreenTime:
+    laneRedTime.append(totalTime-i)
+```
+
+A full cycle is between 60 seconds, when all lanes are quiet, and 200 seconds, when all are busy.
+
+## Every lane got 30 seconds
+
+This is the result saved in the notebook:
+
+| Lane | Vehicles | Green | Red |
+| --- | --- | --- | --- |
+| 1 | 7 | 30 s | 90 s |
+| 2 | 8 | 30 s | 90 s |
+| 3 | 7 | 30 s | 90 s |
+| 4 | 5 | 30 s | 90 s |
+
+A normal fixed signal would do exactly the same.
+
+The code did what it was written to do. The problem is the three levels. A lane with 3 vehicles and a lane with 9 get the same time, and then one more vehicle takes you from 30 seconds to 50.
+
+Giving some time per vehicle would remove these jumps. For example, 5 seconds plus 3 for every vehicle, never below 15 or above 50, gives these four lanes 26, 29, 26 and 20 seconds.
+
+## Where the count is wrong
+
+If you look closely at the boxes, 7, 8, 7 and 5 are not fully right either.
+
+**It misses hidden cars.** Lane 1 has nine cars, but the model found seven. The other two are partly behind the cars in front. The model did see them, with scores of 0.33 and 0.30, just under the 0.35 limit.
+
+![Two lanes of waiting cars; seven have a yellow box with a score, two partly hidden ones have none](./images/adaptive-traffic-signal/b5-crop.webp "Lane 1: seven cars found with their scores, and two without a box")
+
+**It counts one van twice.** In lane 3, the same van is there as a car and also as a truck. The overlap filter compares only boxes of the same class, so both stay.
+
+![A silver van with two boxes around it, one labelled car 0.76 and one labelled truck 0.40](./images/adaptive-traffic-signal/van-twice.webp "The same van, detected once as a car and once as a truck")
+
+**It never checks the class.** The model knows 80 kinds of objects, including people and traffic lights, and `cls_id` is never used in the code. So anything it detects is a vehicle.
+
+You may think of lowering the score limit to get the two hidden cars back. At 0.25 both of them are found, but so is a "traffic light", which is really the tail lights of a car on the other side of the road. The count becomes 10, and the lane jumps from 30 seconds to 50.
+
+Checking the class fixes that one, and it is a small change. In the COCO classes that YOLO models are usually trained on, 2 is car, 3 is motorcycle, 5 is bus and 7 is truck.
+
+```py
+VEHICLE_CLASSES = {2, 3, 5, 7}
+count = sum(int(row[5]) in VEHICLE_CLASSES for row in outputs)
+```
+
+The van would still be counted twice, as car and truck are both vehicles. For that, the overlap filter has to compare all classes together.
+
+## What is missing
+
+It works only on still photos in a notebook. There is no live camera, no real signal, and no yellow light in the timings.
+
+I had written down two ideas for later. If all the vehicles in a lane have crossed and the light is still green, switch it early. And if there is an emergency vehicle in a lane, give that lane the green light first.
+
+The code is on [GitHub](https://github.com/bhokaremoin/Adaptive-Traffic-Signal-Based-On-Traffic-Density), and there is a short [project page](https://projects.moinb.dev/adaptive-traffic-signal) too.
