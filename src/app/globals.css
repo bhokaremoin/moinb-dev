@@ -222,6 +222,11 @@
     margin-bottom: 16px;
   }
 
+  :is(li, blockquote, [role="note"])
+    > :is(p + :is(p, ul, ol, blockquote), :is(ul, ol, blockquote) + p) {
+    margin-top: 10px;
+  }
+
   ul,
   ol:not([aria-label]) {
     padding-left: 20px;

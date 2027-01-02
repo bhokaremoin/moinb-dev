@@ -55,6 +55,24 @@ Most of the difference is code I no longer write.
 | Calling it      | `fetch("/api/v1/expenses")` | `trpc.expense.add.useMutation()` |
 
 > If the types are copied by hand, they are already out of date.
+>
+> The type checker never forgets a field.
+
+1. Move one route to the tRPC router.
+
+   Keep the REST route running until the app stops calling it.
+
+2. Delete the types it needed:
+
+   - the request type
+   - the response type
+
+<Callout>
+  Start with a route that only reads data.
+
+Nothing can be saved twice while both versions are live.
+
+</Callout>
 
 ## When I'd still pick REST
 

@@ -54,3 +54,22 @@ test("a wide table scrolls inside its own box on a phone", async ({ page }) => {
   );
   expect(pageOverflow).toBe(0);
 });
+
+for (const [place, upper, lower] of [
+  ["a quote", "If the types are copied", "The type checker never forgets"],
+  ["a list step", "Move one route to the", "Keep the REST route running"],
+  ["a callout", "Start with a route that", "Nothing can be saved twice"],
+  [
+    "a step with its own list",
+    "Delete the types it needed",
+    "the request type",
+  ],
+]) {
+  test(`paragraphs inside ${place} are kept apart`, async ({ page }) => {
+    await page.goto(POST_URL);
+
+    expect(
+      await verticalGap(page.getByText(upper), page.getByText(lower)),
+    ).toBeGreaterThanOrEqual(8);
+  });
+}
