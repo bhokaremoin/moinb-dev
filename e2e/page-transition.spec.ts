@@ -48,7 +48,7 @@ async function countTextPixels(page: Page, clip: Box) {
 }
 
 for (const { section, url, linkName } of [
-  { section: "projects", url: `${PROJECTS_URL}/`, linkName: /AskGPT/ },
+  { section: "projects", url: `${PROJECTS_URL}/`, linkName: /GPTForVideo/ },
   { section: "blog", url: `${BLOG_URL}/`, linkName: /REST to tRPC/ },
 ]) {
   test(`the menu and footer stay visible while a ${section} page opens`, async ({

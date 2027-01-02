@@ -163,9 +163,11 @@ test("stations are drawn after moving between the projects and a case study", as
 
   await page
     .getByRole("article")
-    .getByRole("link", { name: /AskGPT/ })
+    .getByRole("link", { name: /GPTForVideo/ })
     .click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("AskGPT");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "GPTForVideo",
+  );
   await expectBackground(page, "still");
   await expect(visibleStations(page)).toHaveCount(1);
   await expectEveryStationDrawn(page);

@@ -84,3 +84,14 @@ test("unknown files on a section host are a real 404", async ({ request }) => {
 
   expect(response.status()).toBe(404);
 });
+
+test("a renamed case study's old address leads to the new one", async ({
+  request,
+}) => {
+  const response = await request.get(`${PROJECTS_URL}/askgpt`, {
+    maxRedirects: 0,
+  });
+
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toBe("/gpt-for-video");
+});
