@@ -1,0 +1,171 @@
+---
+title: How GPTForVideo answers questions about a YouTube video
+date: 2027-01-02
+tags: [college projects, ai]
+til: false
+summary: "Paste a YouTube link, ask a question, and get the answer from the transcript: how the app works, from Whisper to Pinecone, and where it goes wrong."
+---
+
+Finding one answer in a long lecture or podcast is slow. You know it was said somewhere, but you have to keep skipping through the video to find it. What if you could just type the question?
+
+GPTForVideo does this. You paste a YouTube link, wait for it to process the video, and then ask anything about it. I built it in 2023 with two teammates, using React, Node.js, LangChain, OpenAI and Pinecone.
+
+![The GPT for Videos page, with a box for a video link at the top and a box for a question at the bottom](./images/gpt-for-video/gptforvideo-start.webp "GPTForVideo: the video link goes at the top, your question at the bottom")
+
+This post goes through how it works, from the link to the answer, and where it goes wrong.
+
+## The full flow
+
+The app has two parts. The setup runs once for every video, and after that each question takes a much shorter path.
+
+```mermaid title="From a YouTube link to a searchable transcript"
+flowchart TD
+  link[YouTube link] --> audio[Audio as MP3, 128 kbps]
+  audio --> small[Compressed to 32 kbps]
+  small --> whisper[Whisper API]
+  whisper --> transcript[Transcript]
+  transcript --> pieces[Split into 214 small pieces]
+  pieces --> embed[One embedding per piece]
+  embed --> pinecone[Pinecone index]
+```
+
+On the server, the whole setup is one API route, `POST /api/setup`:
+
+```javascript
+await getAudio(youtubeURL);
+await compressAudio();
+await createVectorStore();
+res.status(200).json({ success: true });
+```
+
+The page waits for this one request, and the question box stays locked until it is done.
+
+![The same page with a YouTube link filled in and the message Processing Video](./images/gpt-for-video/gptforvideo-processing.webp "While the setup runs")
+
+## From video to text
+
+`ytdl-core` downloads the audio and ffmpeg saves it as an MP3. My test video was 29 minutes long, and its audio was 27.9 MB. OpenAI accepts files up to 25 MB for transcription, so it was too big to send.
+
+Speech does not need high quality audio, so the next step compresses it:
+
+```javascript
+command.input(inputFile);
+command.audioCodec("libmp3lame");
+command.audioBitrate("32k");
+command.output(outputFile);
+```
+
+That brings it down from 27.9 MB to 7 MB, four times smaller. Whisper then returns the transcript, about 5,000 words for this video.
+
+## Making the transcript searchable
+
+The transcript is split into small pieces, and every piece is turned into an embedding. An embedding is a list of numbers that represents the meaning of the text, 1,536 numbers in this case. Two texts that mean similar things get similar numbers.
+
+Pinecone is a database made for storing these and finding the closest ones. Before adding a new video, the app empties it, so that two videos don't get mixed:
+
+```javascript
+await pineconeIndex._delete({
+  deleteRequest: {
+    deleteAll: true,
+  },
+});
+```
+
+## Answering a question
+
+```mermaid title="What happens when you ask a question"
+sequenceDiagram
+  participant B as Browser
+  participant S as Server
+  participant P as Pinecone
+  participant O as OpenAI
+  B->>S: Question
+  S->>O: Turn the question into an embedding
+  O-->>S: 1,536 numbers
+  S->>P: Find the closest pieces
+  P-->>S: 4 pieces of the transcript
+  S->>O: The 4 pieces and the question
+  O-->>S: Answer
+  S-->>B: Answer
+```
+
+The server code for this is short, because LangChain does most of the work:
+
+```javascript
+const docs = await vectorStore.similaritySearch(query);
+const llmA = new OpenAI();
+const chainA = loadQAStuffChain(llmA);
+const resA = await chainA.call({
+  input_documents: docs,
+  question: query,
+});
+```
+
+The "stuff" chain puts all the pieces into one prompt, with an instruction to say "I don't know" if the answer is not there. The model never gets the full transcript, as that is too much to send with every question.
+
+There are also choices in this code that you cannot see. `similaritySearch` returns 4 pieces because that is LangChain's default. `new OpenAI()` was `text-davinci-003` with a temperature of 0.7, also defaults. OpenAI shut that model down in January 2024, so this code will not give answers today without changing the model.
+
+The page shows all your questions and answers one after the other, like a chat. But the server only gets the latest question, so you cannot ask "can you explain that again?".
+
+## Where it goes wrong
+
+### The pieces are very small
+
+This is how the transcript is split:
+
+```javascript
+const splitter = new RecursiveCharacterTextSplitter({
+  chunkSize: 100,
+  chunkOverlap: 1,
+});
+```
+
+That is about 100 characters, or 8 seconds of speech. With four pieces, the model sees around 480 characters for each question, out of a transcript of 25,712. That is less than 2% of the video.
+
+The overlap is there so that a sentence cut at the end of one piece is still complete in the next. An overlap of 1 character does almost nothing. My test video was about ServiceNow, and this is how one sentence got cut, in two pieces next to each other:
+
+> ...ServiceNow platform supports several database
+
+> technologies such as MySQL, Oracle etc...
+
+If you ask which databases ServiceNow supports, half of the answer is in one piece and half in the other.
+
+So it is fine when the answer is in one line, but not when the speaker takes five minutes to explain something. LangChain's own defaults were 1,000 characters with an overlap of 200. That would make 26 pieces in place of 214, and four of them would cover almost a fifth of this video.
+
+### It works for one person at a time
+
+Emptying Pinecone for every new video is fine when only you are using the app. But there is one index for everyone, so look at what happens with two people:
+
+```mermaid title="Two people using GPTForVideo together"
+sequenceDiagram
+  participant A as Person A
+  participant S as Server
+  participant P as Pinecone
+  participant B as Person B
+  A->>S: Set up video 1
+  S->>P: Delete all, add video 1
+  B->>S: Set up video 2
+  S->>P: Delete all, add video 2
+  A->>S: Question about video 1
+  S->>P: Find the closest pieces
+  P-->>S: Pieces of video 2
+  S-->>A: Answer from the wrong video
+```
+
+The audio has the same problem. Every setup writes to the same `audio.mp3`, so two setups together can overwrite each other.
+
+Pinecone has namespaces, which divide one index into separate parts. One namespace per video would solve the first problem, and a separate file name for each video would solve the second. A video that is already there would not need the setup again.
+
+### A failed download never ends
+
+If the audio cannot be downloaded, this is all that happens:
+
+```javascript
+.on("error", (err) => {
+  console.error(err);
+})
+```
+
+The error is printed on the server, but the promise is never rejected. So the request never finishes, and the page keeps showing "Processing Video...". Calling `reject(err)` there would let the server answer with an error, and the page would stop waiting.
+
+The code is on [GitHub](https://github.com/bhokaremoin/GPTForVideo).
