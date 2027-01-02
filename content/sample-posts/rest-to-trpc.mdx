@@ -24,6 +24,9 @@ export const expenseRouter = router({
 <Callout>
   **Short version:** if the frontend and backend live in one repo and only you
   call the API, tRPC removes a lot of busywork.
+
+A public API is a different case.
+
 </Callout>
 
 ## Migrating one route at a time
@@ -66,13 +69,6 @@ Most of the difference is code I no longer write.
 
    - the request type
    - the response type
-
-<Callout>
-  Start with a route that only reads data.
-
-Nothing can be saved twice while both versions are live.
-
-</Callout>
 
 ## When I'd still pick REST
 

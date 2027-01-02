@@ -58,7 +58,11 @@ test("a wide table scrolls inside its own box on a phone", async ({ page }) => {
 for (const [place, upper, lower] of [
   ["a quote", "If the types are copied", "The type checker never forgets"],
   ["a list step", "Move one route to the", "Keep the REST route running"],
-  ["a callout", "Start with a route that", "Nothing can be saved twice"],
+  [
+    "a callout",
+    "removes a lot of busywork",
+    "A public API is a different case",
+  ],
   [
     "a step with its own list",
     "Delete the types it needed",
