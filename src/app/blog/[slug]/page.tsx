@@ -82,7 +82,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         )}
       </div>
       <TableOfContents entries={post.toc} />
-      <div className="article-prose">
+      <div className="article-prose mt-8">
         <MdxContent code={post.content} components={{ figure: Figure }} />
       </div>
       <PrevNextLinks
