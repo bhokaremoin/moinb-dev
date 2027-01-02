@@ -1,0 +1,52 @@
+---
+title: GPTForVideo
+tagline: ask questions about a YouTube video
+summary: A web app that transcribes a YouTube video and answers questions about it from the transcript.
+date: 2023-11-06
+type: AI
+stack: [LangChain, OpenAI API, Pinecone, React, Node.js]
+role: Server side, team of three
+timeline: October to November 2023
+users: Prototype
+repoUrl: https://github.com/bhokaremoin/GPTForVideo
+featured: true
+station: video-questions
+architecture: [Video audio, Whisper transcript, Pinecone vectors, OpenAI answer]
+metrics:
+  - { value: 7 MB, label: "audio for a 29-minute video, down from 27.9 MB" }
+  - { value: "214", label: searchable pieces from that video's transcript }
+  - { value: "4", label: pieces sent to the model with each question }
+---
+
+## The problem
+
+Finding one answer in a long video means scrubbing through it. We wanted to type a question and get the answer from what was said.
+
+## Constraints
+
+- Answers should come from the video's transcript, not from the model's general knowledge.
+- A long transcript is too much to send with every question.
+- OpenAI accepts audio files only up to 25 MB for transcription.
+
+## Architecture
+
+<ArchitectureDiagram />
+
+## Key decisions
+
+**Search first, then answer.** The transcript is split into small pieces and stored as embeddings in Pinecone. Each question retrieves the closest pieces, and only those go to the model.
+
+**Compress the audio before transcribing.** ffmpeg reduces the audio to 32 kbps before it goes to OpenAI's Whisper API, which brings a long video under the size limit.
+
+**Prepare once, answer many times.** Transcribing and indexing run in a separate setup step, so a question only needs a search and an answer from the model.
+
+## Results
+
+A question-and-answer app for one video, and one person, at a time. Setting up a new video replaces the last one.
+
+<MetricCards />
+
+## What I'd do differently
+
+- Use bigger pieces with more overlap. At about 100 characters each, a longer explanation gets cut up and the model sees only part of it.
+- Give every video its own Pinecone namespace, so two people can use the app together and a video needs its setup only once.

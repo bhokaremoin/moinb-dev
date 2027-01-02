@@ -25,7 +25,7 @@ describe("CaseStudyPage", () => {
       expect.arrayContaining([
         "devutility",
         "moinb-dev",
-        "askgpt",
+        "gpt-for-video",
         "adaptive-traffic-signal",
       ]),
     );
@@ -63,7 +63,7 @@ describe("CaseStudyPage", () => {
   });
 
   it("hides the live link for a project without a live site", async () => {
-    await renderCaseStudy("askgpt");
+    await renderCaseStudy("gpt-for-video");
 
     expect(
       screen.queryByRole("link", { name: "Live site ↗" }),
@@ -113,10 +113,9 @@ describe("CaseStudyPage", () => {
     expect(
       screen.getByRole("link", { name: "Previous DevUtility" }),
     ).toHaveAttribute("href", "/devutility");
-    expect(screen.getByRole("link", { name: "Next AskGPT" })).toHaveAttribute(
-      "href",
-      "/askgpt",
-    );
+    expect(
+      screen.getByRole("link", { name: "Next GPTForVideo" }),
+    ).toHaveAttribute("href", "/gpt-for-video");
   });
 
   it("is not found for an unknown slug", async () => {

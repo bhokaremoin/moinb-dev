@@ -7,6 +7,20 @@ import {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // AskGPT's case study became GPTForVideo; its old address was already public.
+  redirects: async () => [
+    {
+      source: "/askgpt",
+      has: [{ type: "host", value: "projects\\..*" }],
+      destination: "/gpt-for-video",
+      permanent: true,
+    },
+    {
+      source: "/projects/askgpt",
+      destination: "/projects/gpt-for-video",
+      permanent: true,
+    },
+  ],
   turbopack: {
     rules: {
       "*.css": {
