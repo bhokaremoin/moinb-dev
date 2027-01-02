@@ -41,6 +41,21 @@ flowchart LR
 
 ![An editor window listing the routes left to migrate](./images/rest-to-trpc/editor.webp "The routes left after the first week")
 
+## What changed
+
+The two setups side by side, for the same expense feature.
+
+Most of the difference is code I no longer write.
+
+|                 | REST                        | tRPC                             |
+| --------------- | --------------------------- | -------------------------------- |
+| Types           | Copied by hand              | Shared from the server           |
+| A renamed field | Found when a page broke     | Found by the type checker        |
+| Another client  | Any HTTP client works       | Needs the TypeScript client      |
+| Calling it      | `fetch("/api/v1/expenses")` | `trpc.expense.add.useMutation()` |
+
+> If the types are copied by hand, they are already out of date.
+
 ## When I'd still pick REST
 
 When other teams or the public call the API, a documented REST or OpenAPI contract is worth the extra typing.
